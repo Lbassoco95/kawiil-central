@@ -3683,6 +3683,7 @@ export type Database = {
           billing_service_description: string | null
           campaign_name: string | null
           company_name: string | null
+          converted_client_id: string | null
           country_code: string | null
           country_name: string | null
           country_origin: string | null
@@ -3723,6 +3724,7 @@ export type Database = {
           calendly_status?: string | null
           campaign_name?: string | null
           company_name?: string | null
+          converted_client_id?: string | null
           country_code?: string | null
           country_name?: string | null
           country_origin?: string | null
@@ -3766,6 +3768,7 @@ export type Database = {
           calendly_status?: string | null
           campaign_name?: string | null
           company_name?: string | null
+          converted_client_id?: string | null
           country_code?: string | null
           country_name?: string | null
           country_origin?: string | null
@@ -6287,6 +6290,10 @@ export type Database = {
           source_id: string
           source_type: string
         }[]
+      }
+      convert_lead_to_client: {
+        Args: { p_lead_id: string }
+        Returns: Json
       }
       move_lead_stage: {
         Args: { p_lead_id: string; p_new_stage_id: string }

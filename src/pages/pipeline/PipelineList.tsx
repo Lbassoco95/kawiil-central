@@ -384,6 +384,11 @@ export default function PipelineList() {
                         {initialsFromName(l.full_name)}
                       </span>
                       <span className="font-semibold group-hover:underline">{l.full_name}</span>
+                      {l.converted_client_id ? (
+                        <span className="rounded-full bg-emerald-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-700 dark:text-emerald-300">
+                          Cliente
+                        </span>
+                      ) : null}
                     </Link>
                   </TableCell>
                   <TableCell className="text-sm text-muted-foreground">{l.company_name || "—"}</TableCell>

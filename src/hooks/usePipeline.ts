@@ -127,6 +127,38 @@ export function useAssignLead() {
   });
 }
 
+export type ConvertLeadResult = {
+  ok: boolean;
+  client_id?: string;
+  client_name?: string;
+  already?: boolean;
+  reused?: boolean;
+  error?: string;
+};
+
+/** Crea o vincula el cliente de cartera de un prospecto en etapa ganada. */
+export function useConvertLeadToClient() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (leadId: string) => {
+      const { data, error } = await supabase.rpc("convert_lead_to_client", {
+        p_lead_id: leadId,
+      });
+      if (error) throw error;
+      const j = (data ?? {}) as ConvertLeadResult;
+      if (!j.ok) throw new Error(j.error || "convert_failed");
+      return j;
+    },
+    onSuccess: (_data, leadId) => {
+      qc.invalidateQueries({ queryKey: pipelineQueryKeys.lead(leadId) });
+      qc.invalidateQueries({ queryKey: pipelineQueryKeys.leads });
+      qc.invalidateQueries({ queryKey: pipelineQueryKeys.activities(leadId) });
+      qc.invalidateQueries({ queryKey: ["clients"] });
+      qc.invalidateQueries({ queryKey: ["contract-engagements", "lead", leadId] });
+    },
+  });
+}
+
 export function useLeadDetail(leadId: string | undefined) {
   return useQuery({
     queryKey: pipelineQueryKeys.lead(leadId || ""),

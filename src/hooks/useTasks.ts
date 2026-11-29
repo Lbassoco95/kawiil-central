@@ -398,6 +398,9 @@ export function useCreateTask() {
         queryClient.invalidateQueries({ queryKey: ["project-tasks", variables.project_id] });
         queryClient.invalidateQueries({ queryKey: ["compliance-tasks", variables.project_id] });
       }
+      if (variables.client_id) {
+        queryClient.invalidateQueries({ queryKey: ["client-tasks", variables.client_id] });
+      }
       queryClient.invalidateQueries({ queryKey: ["task"] });
       queryClient.invalidateQueries({ queryKey: ["personal-rendimiento-task-log"] });
       queryClient.invalidateQueries({ queryKey: ["dashboard-all-tasks"] });

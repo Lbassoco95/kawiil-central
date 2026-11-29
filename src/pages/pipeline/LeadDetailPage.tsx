@@ -58,8 +58,9 @@ import { LeadActivityTimeline } from "@/components/pipeline/LeadActivityTimeline
 import { LeadFollowUpNotes } from "@/components/pipeline/LeadFollowUpNotes";
 import { LeadSavioPromotionCard } from "@/components/pipeline/LeadSavioPromotionCard";
 import { LeadContractPanel } from "@/components/contracts/LeadContractPanel";
+import { LeadSaveAsClientCard } from "@/components/pipeline/LeadSaveAsClientCard";
 import { formatMxnShort, stageCta, stageCtaHref } from "@/lib/pipelineFormat";
-import { isWonPipelineStage } from "@/lib/pipelineWonStage";
+import { isWonPipelineStage, wonStageDisplayLabel } from "@/lib/pipelineWonStage";
 import { SERVICE_LABELS } from "@/lib/serviceLabels";
 import { LeadServicesPicker } from "@/components/pipeline/LeadServicesPicker";
 import { LeadValueFields } from "@/components/pipeline/LeadValueFields";
@@ -873,6 +874,16 @@ export default function LeadDetailPage() {
               </Link>
             </Button>
           ) : null}
+          {lead.converted_client_id ? (
+            <Button
+              size="sm"
+              variant="outline"
+              asChild
+              className="h-8 border-white/40 bg-white/10 text-white hover:bg-white/20"
+            >
+              <Link to={`/clientes/${lead.converted_client_id}`}>Ver cliente</Link>
+            </Button>
+          ) : null}
         </div>
       </header>
 
@@ -906,6 +917,13 @@ export default function LeadDetailPage() {
         stageName={currentStage?.name}
         stageIsTerminal={currentStage?.is_terminal}
         serviceTypes={serviceTypes}
+      />
+
+      <LeadSaveAsClientCard
+        leadId={lead.id}
+        convertedClientId={lead.converted_client_id}
+        isWon={isWonStage}
+        wonLabel={wonStageDisplayLabel(currentStage?.name, currentStageSlug)}
       />
 
       <LeadSavioPromotionCard

@@ -15,6 +15,7 @@ import {
   Clock,
   Inbox,
   Landmark,
+  Building2,
 } from "lucide-react";
 import type { Json } from "@/integrations/supabase/types";
 import { renderTextWithMentionHighlights } from "@/lib/renderMentionHighlights";
@@ -58,6 +59,7 @@ const typeConfig: Record<string, { icon: typeof Phone; color: string; label: str
   score_change: { icon: TrendingUp, color: "text-orange-600 bg-orange-100", label: "Score" },
   lead_created: { icon: CheckCircle2, color: "text-green-700 bg-green-100", label: "Lead creado" },
   savio_promotion: { icon: Landmark, color: "text-teal-700 bg-teal-100", label: "Savio" },
+  converted_to_client: { icon: Building2, color: "text-emerald-700 bg-emerald-100", label: "Cliente" },
 };
 
 const defaultConfig = { icon: Clock, color: "text-gray-600 bg-gray-100", label: "Actividad" };
@@ -117,6 +119,8 @@ function getActivityDescription(type: string, metadata: Record<string, unknown> 
       const iid = metadata.savio_invoice_id != null ? String(metadata.savio_invoice_id) : "";
       return [cid && `Cliente Savio: ${cid}`, iid && `Cargo: ${iid}`].filter(Boolean).join(" · ");
     }
+    case "converted_to_client":
+      return metadata.client_name != null ? `Cliente: ${String(metadata.client_name)}` : "Guardado como cliente";
     default:
       return "";
   }
