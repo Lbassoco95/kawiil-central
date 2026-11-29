@@ -42,6 +42,7 @@ import { NotificationsKawiilCard } from "@/components/notifications/Notification
 import { PersonalRemindersPanel } from "@/components/reminders/PersonalRemindersPanel";
 import { useReminders } from "@/hooks/useReminders";
 import { groupByMoment } from "@/lib/notificationGroups";
+import { emailReminderReviewPath, projectIdFromReminderRef } from "@/lib/emailReminderTask";
 import { HorarioSilencioCard } from "@/components/notifications/HorarioSilencioCard";
 
 type Tab = "menciones" | "actividad" | "sistema" | "vencimientos" | "recordatorios";
@@ -69,7 +70,12 @@ function getNotificationCtas(
   if (m.type === "email_reminder" || m.type === "task_assigned" || m.type === "task_reassigned" || m.entity_type === "task") {
     ctas.push({
       key: "open_task",
-      label: m.type === "email_reminder" ? "Revisar tarea" : "Abrir tarea",
+      label:
+        m.type === "email_reminder"
+          ? projectIdFromReminderRef(m.entity_ref)
+            ? "Abrir proyecto"
+            : "Revisar tarea"
+          : "Abrir tarea",
       primary: true,
     });
   }
@@ -779,7 +785,14 @@ export default function Notificaciones() {
     } else if (m.entity_type === "meeting" && m.entity_id) {
       navigate(m.type === "mtg_minutes" ? `/juntas/${m.entity_id}/minuta` : `/juntas/${m.entity_id}`);
     } else if (m.entity_type === "task" && m.entity_id) {
-      navigate(`/tareas?taskId=${m.entity_id}`);
+      navigate(
+        m.type === "email_reminder"
+          ? emailReminderReviewPath({
+              taskId: m.entity_id,
+              projectId: projectIdFromReminderRef(m.entity_ref),
+            })
+          : `/tareas?taskId=${m.entity_id}`,
+      );
     } else if (m.entity_type === "expense") {
       navigate("/finanzas");
     } else if (m.type === "knowledge_sync") {

@@ -34,6 +34,7 @@ import {
   setRealtimeStatusSubscribed,
 } from "@/lib/realtimeStatusStore";
 import { SlackNotificationToast } from "@/components/notifications/SlackNotificationToast";
+import { emailReminderReviewPath, projectIdFromReminderRef } from "@/lib/emailReminderTask";
 
 type NotifRow = {
   id?: string;
@@ -220,7 +221,12 @@ export function useNotificationDelivery() {
 
     const taskLink =
       row.entity_type === "task" && row.entity_id
-        ? `/tareas?taskId=${encodeURIComponent(String(row.entity_id))}`
+        ? row.type === "email_reminder"
+          ? emailReminderReviewPath({
+              taskId: String(row.entity_id),
+              projectId: projectIdFromReminderRef(row.entity_ref),
+            })
+          : `/tareas?taskId=${encodeURIComponent(String(row.entity_id))}`
         : null;
     const deepLink =
       slackDeepLinkFromNotification({
