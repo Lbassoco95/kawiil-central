@@ -1,5 +1,5 @@
 import { cn } from "@/lib/utils";
-import { Archive, Check, Lock, Paperclip } from "lucide-react";
+import { Archive, Bell, Check, Lock, Paperclip } from "lucide-react";
 import { inferEmailChips, emailListTimestamp, formatEmailDate } from "@/lib/emailChips";
 import { getLabelStyle } from "./MailLabelPicker";
 import { MailAccountBadge } from "./MailAccountBadge";
@@ -13,10 +13,13 @@ interface Props {
   onOpen?: () => void;
   onArchive?: () => void;
   onMarkRead?: () => void;
+  /** Texto del botón de lectura (leído / no leído / ya leído). */
+  readLabel?: string;
+  onRemind?: () => void;
   labelChips?: { name: string; color: string }[];
 }
 
-export function MailItem({ email, isActive, onClick, onOpen, onArchive, onMarkRead, labelChips }: Props) {
+export function MailItem({ email, isActive, onClick, onOpen, onArchive, onMarkRead, readLabel, onRemind, labelChips }: Props) {
   const colorForAccount = useAccountColor();
   const from = email.from as { emailAddress?: { name?: string; address?: string } } | undefined;
   const senderName = from?.emailAddress?.name || from?.emailAddress?.address || "Sin remitente";
@@ -139,28 +142,46 @@ export function MailItem({ email, isActive, onClick, onOpen, onArchive, onMarkRe
       {/* Date — hides on hover, actions appear */}
       <span className={cn(
         "text-[11.5px] text-muted-foreground text-right tabular-nums whitespace-nowrap",
-        "group-hover:opacity-0 transition-opacity"
+        "group-hover:opacity-0 transition-opacity",
+        isActive && "opacity-0",
       )}>
         {timeLabel}
       </span>
 
-      {/* Hover actions */}
-      <div className="absolute right-3 top-1/2 -translate-y-1/2 hidden group-hover:flex items-center gap-0.5 bg-accent rounded-md p-0.5">
+      {/* Acciones: visibles al pasar el cursor y también en el correo seleccionado */}
+      <div className={cn(
+        "absolute right-3 top-1/2 -translate-y-1/2 items-center gap-0.5 bg-accent rounded-md p-0.5",
+        isActive ? "flex" : "hidden group-hover:flex",
+      )}>
         {onMarkRead && (
           <button
+            type="button"
             className={cn(
-              "w-6 h-6 flex items-center justify-center rounded hover:bg-accent-foreground/10 transition-colors",
+              "w-6 h-6 flex items-center justify-center rounded hover:bg-accent-foreground/10 transition-colors cursor-pointer",
               unread ? "text-primary" : "text-muted-foreground hover:text-foreground"
             )}
-            title={unread ? "Marcar como leído" : "Marcar como no leído"}
+            title={readLabel || (unread ? "Marcar como leído" : "Marcar como no leído")}
+            aria-label={readLabel || (unread ? "Marcar como leído" : "Marcar como no leído")}
             onClick={(e) => { e.stopPropagation(); onMarkRead(); }}
           >
             <Check className="w-3 h-3" />
           </button>
         )}
+        {onRemind && (
+          <button
+            type="button"
+            className="w-6 h-6 flex items-center justify-center rounded text-muted-foreground hover:bg-accent-foreground/10 hover:text-foreground cursor-pointer"
+            title="Recordatorio (se crea como tarea)"
+            aria-label="Crear recordatorio como tarea"
+            onClick={(e) => { e.stopPropagation(); onRemind(); }}
+          >
+            <Bell className="w-3 h-3" />
+          </button>
+        )}
         {onArchive && (
           <button
-            className="w-6 h-6 flex items-center justify-center rounded text-muted-foreground hover:bg-accent-foreground/10 hover:text-foreground"
+            type="button"
+            className="w-6 h-6 flex items-center justify-center rounded text-muted-foreground hover:bg-accent-foreground/10 hover:text-foreground cursor-pointer"
             title="Archivar"
             onClick={(e) => { e.stopPropagation(); onArchive(); }}
           >

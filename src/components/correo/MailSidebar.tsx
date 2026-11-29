@@ -54,6 +54,49 @@ function readPrimaryName(): string {
   } catch { return ""; }
 }
 
+function MailboxInfoRow({
+  email,
+  name,
+  detail,
+  unread,
+  color,
+  active,
+  onClick,
+}: {
+  email: string;
+  name: string;
+  detail: string;
+  unread: number;
+  color?: string;
+  active?: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      title={email || name}
+      className={cn(
+        "flex w-full items-center gap-2 rounded-md px-2 py-1 text-left transition-colors cursor-pointer",
+        active ? "bg-accent" : "hover:bg-accent/60",
+      )}
+    >
+      <MailAccountBadge email={email || name || "?"} color={color || "hsl(217 91% 55%)"} size="sm" />
+      <span className="min-w-0 flex-1">
+        <span className="flex items-center gap-1">
+          <span className="truncate text-[12px] font-semibold text-foreground">{name}</span>
+          {unread > 0 && (
+            <span className="ml-auto shrink-0 text-[10.5px] font-medium tabular-nums text-muted-foreground">{unread}</span>
+          )}
+        </span>
+        <span className="block truncate text-[10.5px] text-muted-foreground" title={email || detail}>
+          {[email, detail].filter(Boolean).join(" · ")}
+        </span>
+      </span>
+    </button>
+  );
+}
+
 interface MailSidebarProps {
   activeTab: MailTabId;
   onSelectTab: (tab: MailTabId) => void;
@@ -545,9 +588,21 @@ export function MailSidebar({
   // Cuenta principal de Kawiil (buzón que se dio de alta primero, vive en microsoft_tokens).
   // Nombre y color se toman del calendario (renombre + color personalizados) para
   // que sea la misma identidad en ambos módulos; default "Microsoft 365 (Kawiil)".
-  const { profile: primaryProfile } = useMicrosoftConnection();
+  const {
+    profile: primaryProfile,
+    isConnected: primaryConnected,
+    connectionError: primaryConnectionError,
+    isLoading: primaryConnectionLoading,
+  } = useMicrosoftConnection();
   const primaryEmail = (primaryProfile?.mail || primaryProfile?.userPrincipalName || "") as string;
-  const primaryName = readPrimaryName() || "Microsoft 365 (Kawiil)";
+  const primaryName = readPrimaryName() || primaryProfile?.displayName || "Microsoft 365 (Kawiil)";
+  const primaryStatus = primaryConnectionLoading
+    ? "Conectando…"
+    : primaryConnectionError
+      ? "No disponible"
+      : primaryConnected
+        ? "Conectado"
+        : "Sin conectar";
 
   const isTabActive = (id: MailTabId) => activeTab === id && !activeCustomFolderId && activeLabelId == null;
 
@@ -602,19 +657,44 @@ export function MailSidebar({
             </button>
           );
         })()}
-        {/* Encabezado de la cuenta principal de Kawiil — la separa visualmente de las vinculadas */}
-        {hasLinkedAccounts && (
-          <div className="flex items-center gap-1.5 px-2.5 mt-1 mb-0.5">
-            <MailAccountBadge
-              email={primaryEmail || "K"}
-              color={colorForAccount(undefined)}
-              size="sm"
+        <div className="px-1.5 pt-1 pb-1">
+          <p className="px-2 pb-1 text-[9.5px] font-bold uppercase tracking-widest text-muted-foreground/60">
+            Buzones conectados
+          </p>
+          <MailboxInfoRow
+            email={primaryEmail}
+            name={primaryName}
+            detail={primaryStatus}
+            unread={unreadCount}
+            color={colorForAccount(undefined)}
+            active={isTabActive("inbox")}
+            onClick={() => { onSelectLabel(null); onSelectTab("inbox"); }}
+          />
+          {outlookLinked.map((account) => (
+            <MailboxInfoRow
+              key={account.id}
+              email={account.email || ""}
+              name={account.display_name || account.email || "Outlook"}
+              detail={account.status === "connected" ? "Outlook · conectado" : account.status === "error" ? "Outlook · requiere atención" : "Outlook · desconectado"}
+              unread={outlookUnreadMap[account.id] ?? 0}
+              color={colorForAccount(account.id)}
+              active={activeCustomFolderId?.startsWith(`outlook:${account.id}:`) ?? false}
+              onClick={() => onSelectFolder(`outlook:${account.id}:inbox`, `${account.email || "Outlook"} · Bandeja`)}
             />
-            <p className="text-[9.5px] font-bold uppercase tracking-widest text-muted-foreground/60 truncate flex-1" title={primaryEmail}>
-              {primaryName}
-            </p>
-          </div>
-        )}
+          ))}
+          {gmailLinked.map((account) => (
+            <MailboxInfoRow
+              key={account.id}
+              email={account.email || ""}
+              name={account.display_name || account.email || "Gmail"}
+              detail={account.status === "connected" ? "Gmail · conectado" : account.status === "error" ? "Gmail · requiere atención" : "Gmail · desconectado"}
+              unread={gmailUnreadMap[account.id] ?? 0}
+              color={colorForAccount(account.id)}
+              active={activeCustomFolderId?.startsWith(`gmail:${account.id}:`) ?? false}
+              onClick={() => onSelectFolder(`gmail:${account.id}:INBOX`, `${account.email || "Gmail"} · Recibidos`)}
+            />
+          ))}
+        </div>
         {NAV_ITEMS.map((item) => {
           const active = isTabActive(item.id);
           const badge = item.id === "inbox" && unreadCount > 0 ? unreadCount : null;

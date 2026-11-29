@@ -32,6 +32,7 @@ import { Tooltip, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip
 import { format } from "date-fns";
 import { es } from "date-fns/locale";
 import { cn } from "@/lib/utils";
+import { readTogglePlan } from "@/lib/emailReminderTask";
 
 // AI tab IDs that filter inbox emails client-side
 const AI_TABS: MailTabId[] = ["clientes", "sat", "facturas", "interno", "notificaciones"];
@@ -64,6 +65,8 @@ interface Props {
   onOpenRules: () => void;
   /** Sugerencia de regla: abre el diálogo de crear regla prellenado con ese remitente. */
   onSuggestRule?: (senderEmail: string, senderName: string) => void;
+  /** Recordatorio del correo: se crea como tarea asignable a una actividad. */
+  onRemind?: (email: Record<string, unknown>) => void;
   customFolderOverride?: string;
   customFolderName?: string;
   onClearCustomFolder?: () => void;
@@ -82,7 +85,7 @@ function Tip({ label, children }: { label: string; children: React.ReactElement 
   );
 }
 
-export function MailList({ activeTab, onSelectTab, selectedEmailId, onSelectEmail, onOpenEmail, onCompose, onOpenFolders, onOpenRules, onSuggestRule, customFolderOverride, customFolderName, onClearCustomFolder, externalLabelFilter }: Props) {
+export function MailList({ activeTab, onSelectTab, selectedEmailId, onSelectEmail, onOpenEmail, onCompose, onOpenFolders, onOpenRules, onSuggestRule, onRemind, customFolderOverride, customFolderName, onClearCustomFolder, externalLabelFilter }: Props) {
   const [search, setSearch] = useState("");
   const [readFilter, setReadFilter] = useState<ReadFilter>("sinleer");
   const [attachmentFilter, setAttachmentFilter] = useState(false);
@@ -644,18 +647,23 @@ const now = useMemo(() => new Date(), []);
                   else if (parts[0] === "gmail" && accId) archiveGmailMut.mutate({ accountId: accId, emailId });
                   else archiveEmail.mutate(emailId);
                 }}
+                readLabel={readTogglePlan(emailId, !!(email.isRead as boolean)).label}
                 onMarkRead={() => {
+                  const plan = readTogglePlan(emailId, !!(email.isRead as boolean));
+                  if (plan.action === "none") return;
                   const parts = emailId.split(":");
                   const accId = parts.length >= 3 ? parts[1] : "";
                   if (parts[0] === "outlook" && accId) {
-                    if (!email.isRead) markLinkedOutlookRead.mutate({ accountId: accId, emailId });
+                    if (plan.action === "read") markLinkedOutlookRead.mutate({ accountId: accId, emailId });
                   } else if (parts[0] === "gmail" && accId) {
-                    if (!email.isRead) markGmailRead.mutate({ accountId: accId, emailId });
+                    if (plan.action === "read") markGmailRead.mutate({ accountId: accId, emailId });
+                  } else if (plan.action === "unread") {
+                    markUnread.mutate(emailId);
                   } else {
-                    if (email.isRead) markUnread.mutate(emailId);
-                    else markRead.mutate(emailId);
+                    markRead.mutate(emailId);
                   }
                 }}
+                onRemind={onRemind ? () => onRemind(email) : undefined}
                 labelChips={chips.length > 0 ? chips : undefined}
               />
               );

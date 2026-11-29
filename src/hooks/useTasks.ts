@@ -340,6 +340,9 @@ export function useCreateTask() {
       source_email_id?: string;
       source_email_subject?: string;
       source_email_from?: string;
+      tags?: string[];
+      /** Si true, no muestra el aviso genérico: el llamador avisa con su propio mensaje. */
+      quiet?: boolean;
       // Tipo de acción: propia | seguimiento | derivar | registro (+ datos asociados).
       action_type?: string;
       follow_up_date?: string;
@@ -353,7 +356,7 @@ export function useCreateTask() {
 
       if (!profile) throw new Error("No profile found");
 
-      const { additional_assignees, dropbox_links, ...taskData } = input;
+      const { additional_assignees, dropbox_links, quiet: _quiet, ...taskData } = input;
 
       const { data, error } = await supabase
         .from("tasks")
@@ -403,7 +406,7 @@ export function useCreateTask() {
       if (variables.lawsuit_id) {
         queryClient.invalidateQueries({ queryKey: ["lawsuit-tasks", variables.lawsuit_id] });
       }
-      toast.success("Tarea creada exitosamente");
+      if (!variables.quiet) toast.success("Tarea creada exitosamente");
 
       if (data && data.organization_id) {
         void logEntityActivity(user!.id, data.organization_id, {

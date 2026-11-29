@@ -12,8 +12,10 @@ import { SendEmailToSlackDialog } from "@/components/microsoft/SendEmailToSlackD
 import { CreateEventFromEmailDialog } from "./CreateEventFromEmailDialog";
 import { TaskFormDialog } from "@/components/tasks/TaskFormDialog";
 import { MailTranslateDrawer } from "./MailTranslateDrawer";
+import { MailReminderDialog } from "./MailReminderDialog";
 import { type MailTabId } from "./MailTabs";
-import { useMailFolders, useMarkEmailRead, useMicrosoftConnection } from "@/hooks/useMicrosoft";
+import { readTogglePlan, type EmailReminderSource } from "@/lib/emailReminderTask";
+import { useMailFolders, useMarkEmailRead, useMarkEmailUnread, useMicrosoftConnection } from "@/hooks/useMicrosoft";
 import { useMarkLinkedOutlookEmailRead, useMarkGmailRead, useRoutedEmailDetail, useRoutedEmailAttachments, fetchRoutedAttachmentBlob } from "@/hooks/useLinkedAccounts";
 import { useAuth } from "@/contexts/AuthContext";
 import { useAccountingEmailStepSync } from "@/hooks/useAccountingEmailStepSync";
@@ -69,6 +71,7 @@ export function CorreoView() {
   const [activeLabelId, setActiveLabelId] = useState<string | null>(null);
   const [slackEmailOpen, setSlackEmailOpen] = useState(false);
   const [eventFromEmailOpen, setEventFromEmailOpen] = useState(false);
+  const [reminderEmail, setReminderEmail] = useState<EmailReminderSource | null>(null);
 
   const { data: foldersQueryData } = useMailFolders();
   const folders = (foldersQueryData?.folders ?? []) as { id: string; displayName: string }[];
@@ -80,6 +83,7 @@ export function CorreoView() {
   const { profile: msProfile } = useMicrosoftConnection();
   const myEmail = ((msProfile?.mail || msProfile?.userPrincipalName || "") as string).toLowerCase();
   const markRead = useMarkEmailRead();
+  const markUnread = useMarkEmailUnread();
   const markLinkedOutlookRead = useMarkLinkedOutlookEmailRead();
   const markGmailRead = useMarkGmailRead();
 
@@ -89,6 +93,50 @@ export function CorreoView() {
    * pierda al modificar la sección de Correo.
    */
   const syncAccountingStep = useAccountingEmailStepSync();
+
+  const toReminderSource = useCallback((raw: Record<string, unknown> | null | undefined, fallbackId?: string | null): EmailReminderSource | null => {
+    if (!raw && !fallbackId) return null;
+    const from = raw?.from as EmailReminderSource["from"] | undefined;
+    return {
+      id: (typeof raw?.id === "string" && raw.id) || fallbackId || undefined,
+      subject: typeof raw?.subject === "string" ? raw.subject : undefined,
+      bodyPreview: typeof raw?.bodyPreview === "string" ? raw.bodyPreview : undefined,
+      from,
+    };
+  }, []);
+
+  const openReminder = useCallback((raw?: Record<string, unknown> | null, fallbackId?: string | null) => {
+    const source = toReminderSource(raw, fallbackId ?? selectedEmailId);
+    if (!source?.id && !source?.subject) return;
+    setReminderEmail(source);
+  }, [selectedEmailId, toReminderSource]);
+
+  const handleToggleRead = useCallback((id: string, isRead: boolean) => {
+    const plan = readTogglePlan(id, isRead);
+    if (plan.action === "none") {
+      toast.info("Este correo de la cuenta vinculada ya está leído.");
+      return;
+    }
+    const parts = id.split(":");
+    const prefix = parts[0];
+    const accountId = parts.length >= 3 ? parts[1] : "";
+    if (plan.action === "read" && prefix === "outlook" && accountId) {
+      markLinkedOutlookRead.mutate({ accountId, emailId: id });
+      return;
+    }
+    if (plan.action === "read" && prefix === "gmail" && accountId) {
+      markGmailRead.mutate({ accountId, emailId: id });
+      return;
+    }
+    if (plan.action === "unread") markUnread.mutate(id);
+    else markRead.mutate(id);
+  }, [markGmailRead, markLinkedOutlookRead, markRead, markUnread]);
+
+  const selectedIsRead = Boolean(
+    (selectedEmailDetail as { isRead?: boolean } | null | undefined)?.isRead
+    ?? (selectedEmailSeed as { isRead?: boolean } | null)?.isRead,
+  );
+  const selectedReadPlan = selectedEmailId ? readTogglePlan(selectedEmailId, selectedIsRead) : null;
 
   const markEmailReadRouted = useCallback((id: string) => {
     // Route mark-read to the correct account based on email ID prefix
@@ -243,7 +291,10 @@ ${detail.body?.contentType === "html" ? origBody : `<pre style="font-family:inhe
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
       // No interceptar campos editables (editor de redacción, contenteditable).
       const el = e.target as HTMLElement | null;
-      if (el?.isContentEditable || el?.closest("[contenteditable='true'], input, textarea")) return;
+      if (el?.isContentEditable || el?.closest("[contenteditable='true'], input, textarea, select")) return;
+      const dialogOpen = composeOpen || !!taskEmail || !!reminderEmail || !!translateEmail
+        || ruleDialogOpen || slackEmailOpen || eventFromEmailOpen || foldersOpen || rulesOpen;
+      if (dialogOpen) return;
       // Escape siempre cierra la lectura.
       if (e.key === "Escape") { setReadingOpen(false); return; }
       // "Redactar" con la tecla "c" SOLO como atajo simple: si hay Cmd/Ctrl/Alt (copiar, etc.)
@@ -251,10 +302,20 @@ ${detail.body?.contentType === "html" ? origBody : `<pre style="font-family:inhe
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       if ((window.getSelection?.()?.toString() ?? "").length > 0) return;
       if (e.key === "c" || e.key === "C") { setForwardState(null); setComposeOpen(true); }
+      if ((e.key === "l" || e.key === "L") && selectedEmailId) {
+        handleToggleRead(selectedEmailId, selectedIsRead);
+      }
+      if ((e.key === "r" || e.key === "R") && selectedEmailId) {
+        openReminder((selectedEmailDetail as Record<string, unknown> | null) ?? selectedEmailSeed, selectedEmailId);
+      }
     };
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
-  }, []);
+  }, [
+    composeOpen, taskEmail, reminderEmail, translateEmail, ruleDialogOpen, slackEmailOpen,
+    eventFromEmailOpen, foldersOpen, rulesOpen, selectedEmailId, selectedIsRead,
+    selectedEmailDetail, selectedEmailSeed, handleToggleRead, openReminder,
+  ]);
 
   return (
     <div className="flex h-full min-h-0 bg-card relative">
@@ -285,6 +346,7 @@ ${detail.body?.contentType === "html" ? origBody : `<pre style="font-family:inhe
             setRuleSenderName(senderName);
             setRuleDialogOpen(true);
           }}
+          onRemind={(email) => openReminder(email, typeof email.id === "string" ? email.id : selectedEmailId)}
           customFolderOverride={customFolderOverride ?? undefined}
           customFolderName={customFolderName ?? undefined}
           onClearCustomFolder={() => { setCustomFolderOverride(null); setCustomFolderName(null); }}
@@ -309,6 +371,9 @@ ${detail.body?.contentType === "html" ? origBody : `<pre style="font-family:inhe
             setSlackEmailOpen(true);
           }}
           onCreateEvent={() => setEventFromEmailOpen(true)}
+          onToggleRead={selectedEmailId ? () => handleToggleRead(selectedEmailId, selectedIsRead) : undefined}
+          readLabel={selectedReadPlan?.label}
+          onRemind={() => openReminder((selectedEmailDetail as Record<string, unknown> | null) ?? selectedEmailSeed, selectedEmailId)}
         />
       </div>
 
@@ -320,6 +385,9 @@ ${detail.body?.contentType === "html" ? origBody : `<pre style="font-family:inhe
             seed={selectedEmailSeed}
             onOpen={() => handleOpenEmail(selectedEmailId)}
             onReply={handleReply}
+            onToggleRead={() => handleToggleRead(selectedEmailId, selectedIsRead)}
+            readLabel={selectedReadPlan?.label}
+            onRemind={() => openReminder((selectedEmailDetail as Record<string, unknown> | null) ?? selectedEmailSeed, selectedEmailId)}
           />
         ) : (
           <MailContactPanel
@@ -332,9 +400,11 @@ ${detail.body?.contentType === "html" ? origBody : `<pre style="font-family:inhe
       </div>
 
       {/* Keyboard hint strip — solo sobre la lista de correos; no tapar sidebar (200px) ni panel de contacto */}
-      <div className="hidden lg:flex absolute bottom-0 left-[200px] right-0 xl:right-[290px] z-20 items-center gap-4 px-4 py-1.5 bg-card/90 backdrop-blur-sm border-t border-border/30 text-[11px] text-muted-foreground/50 pointer-events-none">
+      <div className="hidden lg:flex absolute bottom-0 left-[200px] right-0 xl:right-[290px] z-20 flex-wrap items-center gap-x-4 gap-y-1 px-4 py-1.5 bg-card/90 backdrop-blur-sm border-t border-border/30 text-[11px] text-muted-foreground/50 pointer-events-none">
         {[
           { key: "C", label: "Redactar" },
+          { key: "L", label: "Leído" },
+          { key: "R", label: "Recordatorio" },
           { key: "F", label: "Reenviar" },
           { key: "E", label: "Archivar" },
           { key: "Enter", label: "Abrir" },
@@ -428,6 +498,11 @@ ${detail.body?.contentType === "html" ? origBody : `<pre style="font-family:inhe
           ].filter(Boolean);
           return partes.join("\n");
         })()}
+      />
+      <MailReminderDialog
+        open={!!reminderEmail}
+        email={reminderEmail}
+        onOpenChange={(open) => { if (!open) setReminderEmail(null); }}
       />
       <MailTranslateDrawer
         open={!!translateEmail}
