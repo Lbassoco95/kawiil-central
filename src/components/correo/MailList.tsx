@@ -65,7 +65,7 @@ interface Props {
   onOpenRules: () => void;
   /** Sugerencia de regla: abre el diálogo de crear regla prellenado con ese remitente. */
   onSuggestRule?: (senderEmail: string, senderName: string) => void;
-  /** Recordatorio del correo: se crea como tarea asignable a una actividad. */
+  /** Recordatorio del correo: tarea de un proyecto, pendiente de una tarea, o proyecto sencillo nuevo. */
   onRemind?: (email: Record<string, unknown>) => void;
   customFolderOverride?: string;
   customFolderName?: string;

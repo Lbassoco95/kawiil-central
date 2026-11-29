@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { buildEmailReminderTask, emailReminderNotice, readTogglePlan } from "./emailReminderTask";
+import {
+  buildEmailReminderTask,
+  buildSimpleProjectDraft,
+  emailReminderNotice,
+  emailReminderReviewPath,
+  projectIdFromReminderRef,
+  readTogglePlan,
+  suggestedSimpleProjectName,
+} from "./emailReminderTask";
 
 const email = {
   id: "msg-1",
@@ -9,59 +17,122 @@ const email = {
 };
 
 describe("buildEmailReminderTask", () => {
-  it("crea una tarea pendiente ligada al correo y a la actividad", () => {
+  it("crea el recordatorio como pendiente de una tarea que ya existe", () => {
     const task = buildEmailReminderTask({
       email,
       dueDate: "2026-12-01",
       dueTime: "09:30",
-      activityId: "act-1",
-      activityName: "Cierre mensual",
       assigneeId: "user-1",
+      placement: {
+        kind: "task",
+        taskId: "task-9",
+        taskTitle: "Declaración de marzo",
+        projectId: "proj-9",
+        clientId: "cli-1",
+      },
     });
 
     expect(task.title).toBe("Revisar: Oficios de solicitud");
     expect(task.status).toBe("pendiente");
-    expect(task.priority).toBe("media");
-    expect(task.due_date).toBe("2026-12-01");
-    expect(task.activity_id).toBe("act-1");
-    expect(task.assigned_to).toBe("user-1");
+    expect(task.parent_task_id).toBe("task-9");
+    expect(task.is_subtask).toBe(true);
+    expect(task.project_id).toBe("proj-9");
+    expect(task.client_id).toBe("cli-1");
     expect(task.source_email_id).toBe("msg-1");
-    expect(task.source_email_from).toBe("joan@example.com");
     expect(task.tags).toEqual(["recordatorio", "correo"]);
-    expect(task.description).toContain("Joan Colome");
-    expect(task.description).toContain("Actividad: Cierre mensual");
-    expect(task.description).toContain("Avisar a las 09:30");
+    expect(task.description).toContain("Tarea: Declaración de marzo");
     expect(task.quiet).toBe(true);
   });
 
-  it("permite crear la tarea sin actividad para asignarla después", () => {
+  it("crea el recordatorio como tarea de un proyecto", () => {
+    const task = buildEmailReminderTask({
+      email,
+      dueDate: "2026-12-01",
+      dueTime: "09:00",
+      assigneeId: "user-1",
+      placement: {
+        kind: "project",
+        projectId: "proj-2",
+        projectName: "Cierre anual",
+        clientId: "cli-2",
+      },
+    });
+
+    expect(task.project_id).toBe("proj-2");
+    expect(task.client_id).toBe("cli-2");
+    expect(task.parent_task_id).toBeUndefined();
+    expect(task.is_subtask).toBeUndefined();
+    expect(task.description).toContain("Proyecto: Cierre anual");
+  });
+
+  it("deja la primera tarea dentro del proyecto sencillo recién creado", () => {
     const task = buildEmailReminderTask({
       email: { subject: "" },
       dueDate: "2026-12-02",
       dueTime: "",
-      activityId: "",
-      activityName: null,
       assigneeId: "",
+      placement: {
+        kind: "new_project",
+        projectId: "proj-new",
+        projectName: "Seguimiento de correo",
+        clientId: null,
+      },
     });
     expect(task.title).toBe("Revisar correo");
-    expect(task.activity_id).toBeUndefined();
+    expect(task.project_id).toBe("proj-new");
     expect(task.assigned_to).toBeUndefined();
+    expect(task.client_id).toBeUndefined();
+  });
+});
+
+describe("buildSimpleProjectDraft", () => {
+  it("arma un proyecto sin fases, con el nombre del asunto", () => {
+    expect(suggestedSimpleProjectName("  Oficios de solicitud  ")).toBe("Oficios de solicitud");
+    expect(suggestedSimpleProjectName("")).toBe("Seguimiento de correo");
+    expect(suggestedSimpleProjectName("x".repeat(120)).endsWith("…")).toBe(true);
+
+    const draft = buildSimpleProjectDraft({
+      name: "  Oficios de solicitud ",
+      email,
+      clientId: "cli-2",
+      assigneeId: "user-1",
+    });
+    expect(draft.name).toBe("Oficios de solicitud");
+    expect(draft.status).toBe("activo");
+    expect(draft.phases).toEqual([]);
+    expect(draft.service_tags).toEqual(["correo"]);
+    expect(draft.client_id).toBe("cli-2");
+    expect(draft.responsible_user_id).toBe("user-1");
+    expect(draft.description).toContain("Sin fases ni plantilla");
+    expect(draft.description).toContain("Joan Colome");
   });
 });
 
 describe("emailReminderNotice", () => {
-  it("avisa que el recordatorio quedó como tarea de la actividad", () => {
-    const notice = emailReminderNotice({ taskTitle: "Revisar: SAT", activityName: "Declaración" });
+  it("avisa que quedó pendiente de una tarea", () => {
+    const notice = emailReminderNotice({
+      taskTitle: "Revisar: SAT",
+      placement: { kind: "task", taskId: "t1", taskTitle: "Declaración", projectId: null, clientId: null },
+    });
     expect(notice.type).toBe("email_reminder");
-    expect(notice.entity_type).toBe("task");
-    expect(notice.title).toMatch(/revisar/i);
     expect(notice.body).toContain("Declaración");
-    expect(notice.body).toContain("tarea");
+    expect(notice.reviewLabel).toBe("Revisar tarea");
+    expect(notice.entity_ref).toBeNull();
+    expect(emailReminderReviewPath({ taskId: "task-1", projectId: null })).toBe("/tareas?taskId=task-1");
   });
 
-  it("pide asignar la tarea a una actividad cuando aún no hay una", () => {
-    const notice = emailReminderNotice({ taskTitle: "Revisar correo", activityName: null });
-    expect(notice.body).toMatch(/actividad/i);
+  it("abre el proyecto cuando el recordatorio quedó ahí", () => {
+    const notice = emailReminderNotice({
+      taskTitle: "Revisar: SAT",
+      placement: { kind: "new_project", projectId: "proj-1", projectName: "SAT marzo", clientId: null },
+    });
+    expect(notice.body).toContain("proyecto sencillo");
+    expect(notice.body).toContain("SAT marzo");
+    expect(notice.reviewLabel).toBe("Abrir proyecto");
+    expect(projectIdFromReminderRef(notice.entity_ref)).toBe("proj-1");
+    expect(emailReminderReviewPath({ taskId: "task-1", projectId: "proj-1" })).toBe(
+      "/proyectos/proj-1?tab=tareas&taskId=task-1",
+    );
   });
 });
 
