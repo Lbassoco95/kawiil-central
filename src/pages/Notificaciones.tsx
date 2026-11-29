@@ -66,8 +66,12 @@ function getNotificationCtas(
 ): Array<{ key: string; label: string; primary?: boolean }> {
   const ctas: Array<{ key: string; label: string; primary?: boolean }> = [];
 
-  if (m.type === "task_assigned" || m.type === "task_reassigned" || m.entity_type === "task") {
-    ctas.push({ key: "open_task", label: "Abrir tarea", primary: true });
+  if (m.type === "email_reminder" || m.type === "task_assigned" || m.type === "task_reassigned" || m.entity_type === "task") {
+    ctas.push({
+      key: "open_task",
+      label: m.type === "email_reminder" ? "Revisar tarea" : "Abrir tarea",
+      primary: true,
+    });
   }
   if (m.type === "deadline_overdue_task" || m.type === "deadline_due_tomorrow_task") {
     ctas.push({ key: "open_task", label: "Abrir tarea", primary: true });
@@ -105,6 +109,7 @@ function getNotificationCtas(
 }
 
 function getNotificationIcon(type: string) {
+  if (type === "email_reminder") return <Bell className="h-3.5 w-3.5 text-primary" />;
   if (type === "task_assigned" || type === "task_reassigned") return <ClipboardList className="h-3.5 w-3.5 text-primary" />;
   if (type === "expense_created" || type === "expense_status_changed") return <DollarSign className="h-3.5 w-3.5 text-emerald-500" />;
   if (type === "knowledge_sync") return <BrainCircuit className="h-3.5 w-3.5 text-sky-500" />;

@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { cn } from "@/lib/utils";
-import { Mail, Reply, Maximize2, Loader2, Paperclip } from "lucide-react";
+import { Mail, Reply, Maximize2, Loader2, Paperclip, Bell, Check } from "lucide-react";
 import { format } from "date-fns";
 import { es } from "date-fns/locale";
 import { useMicrosoftConnection } from "@/hooks/useMicrosoft";
@@ -14,6 +14,9 @@ interface Props {
   seed?: Record<string, unknown> | null;
   onOpen: () => void;
   onReply: () => void;
+  onToggleRead?: () => void;
+  readLabel?: string;
+  onRemind?: () => void;
 }
 
 /** Envuelve el HTML del correo en un documento responsivo (imágenes y tablas se ajustan al ancho). */
@@ -37,7 +40,7 @@ function responsiveSrcDoc(inner: string): string {
  * Un clic en la lista lo muestra aquí; "Abrir" pasa a la vista completa con respuesta.
  * Muestra al instante los datos del correo ya cargado (seed) y descarga el cuerpo completo en segundo plano.
  */
-export function MailPreviewPanel({ emailId, seed, onOpen, onReply }: Props) {
+export function MailPreviewPanel({ emailId, seed, onOpen, onReply, onToggleRead, readLabel, onRemind }: Props) {
   const { data: detail, isLoading, accountRef } = useRoutedEmailDetail(emailId);
   const { profile } = useMicrosoftConnection();
   const colorForAccount = useAccountColor();
@@ -136,24 +139,46 @@ export function MailPreviewPanel({ emailId, seed, onOpen, onReply }: Props) {
       </div>
 
       {/* Acciones */}
-      <div className="shrink-0 flex items-center gap-2 px-3 py-2.5 border-t border-border/40 bg-card">
+      <div className="shrink-0 grid grid-cols-2 gap-2 px-3 py-2.5 border-t border-border/40 bg-card">
         <button
+          type="button"
           onClick={onOpen}
-          className="flex-1 h-8 flex items-center justify-center gap-1.5 rounded-lg bg-primary text-primary-foreground text-[12px] font-semibold hover:bg-primary/90 transition-colors"
+          className="h-8 flex items-center justify-center gap-1.5 rounded-lg bg-primary text-primary-foreground text-[12px] font-semibold hover:bg-primary/90 transition-colors cursor-pointer"
         >
           <Maximize2 className="w-3.5 h-3.5" />
           Abrir
         </button>
         <button
+          type="button"
           onClick={onReply}
           className={cn(
-            "flex-1 h-8 flex items-center justify-center gap-1.5 rounded-lg border border-border text-[12px] font-medium",
-            "text-foreground hover:bg-accent transition-colors",
+            "h-8 flex items-center justify-center gap-1.5 rounded-lg border border-border text-[12px] font-medium",
+            "text-foreground hover:bg-accent transition-colors cursor-pointer",
           )}
         >
           <Reply className="w-3.5 h-3.5" />
           Responder
         </button>
+        {onToggleRead && (
+          <button
+            type="button"
+            onClick={onToggleRead}
+            className="h-8 flex items-center justify-center gap-1.5 rounded-lg border border-border text-[12px] font-medium text-foreground hover:bg-accent transition-colors cursor-pointer"
+          >
+            <Check className="w-3.5 h-3.5" />
+            {readLabel || "Marcar leído"}
+          </button>
+        )}
+        {onRemind && (
+          <button
+            type="button"
+            onClick={onRemind}
+            className="h-8 flex items-center justify-center gap-1.5 rounded-lg border border-border text-[12px] font-medium text-foreground hover:bg-accent transition-colors cursor-pointer"
+          >
+            <Bell className="w-3.5 h-3.5" />
+            Recordatorio
+          </button>
+        )}
       </div>
     </div>
   );

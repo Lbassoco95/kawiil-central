@@ -1,5 +1,5 @@
 import { cn } from "@/lib/utils";
-import { ArrowLeft, Reply, ReplyAll, Forward, Archive, Trash2, CheckSquare, Filter, Tag, FolderInput, ChevronRight, MessageSquare, CalendarPlus, Paperclip, Download, FileArchive, FileText, FileSpreadsheet, Image as ImageIcon, File, Eye, X, ExternalLink, Loader2, Lock, type LucideIcon } from "lucide-react";
+import { ArrowLeft, Reply, ReplyAll, Forward, Archive, Trash2, CheckSquare, Filter, Tag, FolderInput, ChevronRight, MessageSquare, CalendarPlus, Paperclip, Download, FileArchive, FileText, FileSpreadsheet, Image as ImageIcon, File, Eye, X, ExternalLink, Loader2, Lock, Bell, Check, type LucideIcon } from "lucide-react";
 import { useEmailDetail, useArchiveEmail, useDeleteEmail, useMoveEmail, useMailFolders, useMicrosoftConnection } from "@/hooks/useMicrosoft";
 import { useLinkedOutlookEmailDetail, useGmailEmailDetail, useRoutedEmailAttachments, fetchRoutedAttachmentBlob, useLinkedAccounts, type EmailAttachmentMeta } from "@/hooks/useLinkedAccounts";
 import { useResolvedEmailHtml } from "@/hooks/useResolvedEmailHtml";
@@ -79,6 +79,9 @@ interface Props {
   onCreateRule?: () => void;
   onSendToSlack?: () => void;
   onCreateEvent?: () => void;
+  onToggleRead?: () => void;
+  readLabel?: string;
+  onRemind?: () => void;
 }
 
 /** Envuelve un botón de ícono para mostrar su nombre al pasar el ratón (tooltip instantáneo). */
@@ -192,7 +195,7 @@ function AttachmentChip({ messageId, att, onPreview }: { messageId: string; att:
   );
 }
 
-export function MailReadingOverlay({ emailId, open, onClose, onCompose, onReply, onReplyAll, onForward, onCreateTask, onCreateRule, onSendToSlack, onCreateEvent }: Props) {
+export function MailReadingOverlay({ emailId, open, onClose, onCompose, onReply, onReplyAll, onForward, onCreateTask, onCreateRule, onSendToSlack, onCreateEvent, onToggleRead, readLabel, onRemind }: Props) {
   // Route detail fetch by ID prefix: "outlook:{accountId}:{id}" or "gmail:{accountId}:{id}"
   const emailParts = (emailId ?? "").split(":");
   const emailPfx = emailParts[0];
@@ -517,9 +520,32 @@ export function MailReadingOverlay({ emailId, open, onClose, onCompose, onReply,
               <Trash2 className="w-3.5 h-3.5" />
             </button>
           </Tip>
+          {onToggleRead && (
+            <Tip label={readLabel || "Marcar como leído"}>
+              <button
+                type="button"
+                className="h-[30px] w-[30px] flex items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground transition-colors cursor-pointer"
+                onClick={onToggleRead}
+              >
+                <Check className="w-3.5 h-3.5" />
+              </button>
+            </Tip>
+          )}
+          {onRemind && (
+            <Tip label="Recordatorio (se crea como tarea)">
+              <button
+                type="button"
+                className="h-[30px] w-[30px] flex items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground transition-colors cursor-pointer"
+                onClick={onRemind}
+              >
+                <Bell className="w-3.5 h-3.5" />
+              </button>
+            </Tip>
+          )}
           <Tip label="Crear tarea">
             <button
-              className="h-[30px] w-[30px] flex items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground transition-colors"
+              type="button"
+              className="h-[30px] w-[30px] flex items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground transition-colors cursor-pointer"
               onClick={() => emailDetail && onCreateTask(emailDetail as EmailShape)}
             >
               <CheckSquare className="w-3.5 h-3.5" />
