@@ -1,4 +1,5 @@
 import { useState, useMemo, useEffect } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { AppLayout } from "@/components/AppLayout";
 import { useClientDetail } from "@/hooks/useClientDetail";
@@ -7,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import {
   ArrowLeft, Mail, Phone, MapPin, User, FileText,
   CheckSquare, FolderOpen, Pencil, Shield, Building2, ChevronRight, Landmark, DoorOpen,
-  CalendarClock,
+  CalendarClock, Plus,
 } from "lucide-react";
 import { ClientProjectsTab } from "@/components/clients/ClientProjectsTab";
 import { ClientMeetingsTab } from "@/components/clients/ClientMeetingsTab";
@@ -19,6 +20,7 @@ import { ClientHealthScoreCard } from "@/components/clients/ClientHealthScoreCar
 import { ClientSatgoPanel } from "@/components/clients/ClientSatgoPanel";
 import { ClientTaxProfilesSection } from "@/components/clients/ClientTaxProfilesSection";
 import { TaskDetailDialog } from "@/components/tasks/TaskDetailDialog";
+import { TaskFormDialog } from "@/components/tasks/TaskFormDialog";
 import { ComplianceClientSection } from "@/components/compliance/ComplianceClientSection";
 import { DropboxFolderBrowser } from "@/components/clients/DropboxFolderBrowser";
 import { useClientGroupsForClient } from "@/hooks/useClientGroups";
@@ -87,6 +89,8 @@ const ClienteDetalle = () => {
   const { client, isLoadingClient, projects, tasks, documents } = useClientDetail(id);
   const { data: clientGroupsList } = useClientGroupsForClient(id);
   const [editOpen, setEditOpen] = useState(false);
+  const [newTaskOpen, setNewTaskOpen] = useState(false);
+  const queryClient = useQueryClient();
   const [searchParams, setSearchParams] = useSearchParams();
   const tabFromUrl = searchParams.get("tab");
   const [tab, setTab] = useState<string>(tabFromUrl || "general");
@@ -455,6 +459,12 @@ const ClienteDetalle = () => {
         {/* Tasks */}
         {tab === "tareas" && (
           <div className="space-y-3">
+            <div className="flex justify-end">
+              <Button size="sm" onClick={() => setNewTaskOpen(true)}>
+                <Plus className="mr-2 h-4 w-4" />
+                Nueva tarea
+              </Button>
+            </div>
             {activeTasks.length === 0 && closedTasks.length === 0 ? (
               <div className="text-center py-16">
                 <CheckSquare className="mx-auto h-10 w-10 text-muted-foreground/40" />
@@ -558,6 +568,14 @@ const ClienteDetalle = () => {
 
       <ClientEditDialog open={editOpen} onOpenChange={setEditOpen} client={client} />
       <TaskDetailDialog taskId={selectedTaskId} onClose={() => setSelectedTaskId(null)} />
+      <TaskFormDialog
+        open={newTaskOpen}
+        onOpenChange={setNewTaskOpen}
+        defaultClientId={client.id}
+        onCreated={() => {
+          queryClient.invalidateQueries({ queryKey: ["client-tasks", client.id] });
+        }}
+      />
     </AppLayout>
   );
 };

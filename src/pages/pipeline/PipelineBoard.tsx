@@ -26,6 +26,7 @@ import {
   Plus,
   Flame,
   Sparkles,
+  Building2,
   ArrowRight,
   Filter,
   Mail,
@@ -170,6 +171,12 @@ function LeadCard({
               <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/10 px-2 py-0.5 text-[10px] font-semibold text-amber-700 dark:text-amber-300">
                 <span aria-hidden>💰</span>
                 {formatMxnShort(Number(value))} MXN
+              </span>
+            ) : null}
+            {lead.converted_client_id ? (
+              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 dark:text-emerald-300">
+                <Building2 className="h-3 w-3" aria-hidden />
+                Cliente
               </span>
             ) : null}
           </div>
