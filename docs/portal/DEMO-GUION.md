@@ -1,84 +1,45 @@
-# Guion de demostración — espejo del servicio Kawiil (fase Corte 4)
+# Guion de demostración de Kawiil OS
 
-Alineado a la «Guía de la primera etapa» del portal, **recortado a la fase espejo del servicio**: solo lectura de lo que Kawiil ya publicó desde central. El bloque fiscal es lo visible hoy; **no** se demuestra RH ni emisión.
+Dos versiones: **15 minutos** (primera visita) y **30 minutos** (con preguntas y flujo de alta). En esta presentación el producto se llama **Kawiil OS**; no existe una «versión demo»: lo que se muestra es la misma aplicación, con una **empresa de ejemplo** cercada en el servidor.
 
-Duración orientativa: 12–15 minutos. Cuenta: `demo.cliente@kawiil-demo.invalid` sobre la empresa **DEMO Espejo Fiscal SA de CV** (nombre de la razón social sembrada; el producto se presenta como espejo del servicio).
+## Antes de empezar
 
-Antes de empezar: reinicio exacto (`docs/portal/DEMO.md`) y build con `VITE_PORTAL_DEMO_MODE=true`. Debe verse el banner *Entorno de demostración · DEMO — sin validez fiscal* (marca correcta para CFDI sintéticos).
+- Entorno: el que Dirección indique (ver «Entornos» abajo). Nunca se demuestra sobre una empresa real.
+- Cuenta: una cuenta de demostración creada por Dirección en el panel (la contraseña no se guarda en el repositorio).
+- Reinicio de la empresa de ejemplo: `docs/portal/DEMO.md` (solo actúa sobre empresas marcadas como de ejemplo).
+- Qué se ve: un aviso discreto «Esta empresa es de ejemplo: los datos no son reales y no se emite ningún comprobante». No hay marca en el nombre del producto.
+- Qué **no** hace la empresa de ejemplo (lo garantiza el servidor): no emite comprobantes reales, no usa certificados, no consulta al SAT, no cuenta en métricas.
+- Trato: siempre de usted.
 
----
+## Versión de 15 minutos
 
-## 0. Marco (1 min)
+1. **Marco (1 min).** «Kawiil OS le muestra, en lenguaje claro, lo que su equipo de Kawiil ya trabaja por usted.»
+2. **Entrada (1 min).** Iniciar sesión; mostrar la verificación en dos pasos.
+3. **Resumen (3 min).** Cifras del periodo; abrir «¿De dónde sale?» en una cifra.
+4. **Facturas (4 min).** Emitidas y recibidas; abrir una con detalle y una con «Detalle pendiente».
+5. **Documentos y alertas (3 min).** Constancia, opinión de cumplimiento, declaraciones; una alerta y su explicación.
+6. **Mensajes (2 min).** Escribir al equipo y ver cómo responde.
+7. **Cierre (1 min).** Qué sigue: alta de su empresa por enlace.
 
-- «Esto es el **espejo del servicio Kawiil**: el cliente ve, en solo lectura, lo que el equipo ya trabaja y publica en central.»
-- «Hoy el primer bloque disponible es el fiscal (facturas, IVA, constancia, declaraciones, alertas). RH y emisión son fase 2.»
-- «Ningún CFDI demo tiene validez fiscal. Toda factura lleva la marca **DEMO — sin validez fiscal**.»
-- «En esta fase el cliente **no** carga XML, **no** emite y **no** usa RH.»
+## Versión de 30 minutos
 
-## 1. Acceso (1 min)
+Todo lo anterior, ampliando:
 
-1. Abrir el dominio demo del portal.
-2. En login, ver el panel: **Espejo del servicio**.
-3. Ingresar con la cuenta demo.
-4. Confirmar banner DEMO y que no hay entradas de Tickets ni «Crear factura» en la navegación.
+- **Emisión (5 min).** Crear una factura: la empresa de ejemplo responde con una simulación («no se emitió ningún comprobante»).
+- **Módulos (3 min).** Mostrar que cada persona ve solo los módulos activados para ella y cómo se activan.
+- **Alta por enlace (5 min).** Recorrido del formulario (persona física y moral), la revisión y los estados «Recibida» → «Activa».
+- **Seguridad (2 min).** Un enlace de archivo que caduca, la verificación en dos pasos, el cierre inmediato de sesión al desactivar a una persona.
 
-## 2. Resumen del servicio / bloque fiscal (3 min)
+## Preguntas frecuentes
 
-1. Ir a **Inicio** (título: **Resumen del servicio**).
-2. Periodo **septiembre 2026** (semilla).
-3. Señalar la sección **Situación fiscal del periodo** y luego:
-   - Ingresos y gastos del mes (cifras publicadas).
-   - IVA estimado / trasladado / acreditable.
-   - Retenciones IVA e ISR.
-   - Indicador de **calidad media** (hay una factura solo metadatos).
-   - Leyenda de demostración / gestión.
-4. Mencionar la regla PUE/PPD visible (`iva_basis` = flujo de efectivo en la semilla).
+- *¿Se emite de verdad?* No en la empresa de ejemplo; en empresas reales solo con el sello cargado por el canal seguro de Kawiil.
+- *¿Dónde viven mis certificados?* Solo en el canal seguro de Kawiil; el portal no los recibe.
+- *¿Quién ve mi información?* Solo personas de su empresa con módulo activo y el equipo de Kawiil con acceso registrado.
 
-## 3. Facturas emitidas y recibidas (4 min)
+## Entornos
 
-1. Ir a **Facturas**.
-2. Mostrar lista: emitida PUE, recibida con retenciones, recibida solo metadatos, emitida PPD.
-3. Abrir la emitida completa → conceptos, impuestos, marca **DEMO — sin validez fiscal**.
-4. Abrir la de solo metadatos → sin conceptos; flag de atención.
-5. Abrir la PPD → pago vinculado parcial.
-6. Confirmar que **no** hay «Cargar XML» ni «Nueva factura».
-
-## 4. Constancia, opinión y declaraciones (2 min)
-
-1. Ir a **Documentos**.
-2. Mostrar constancia de situación fiscal con fecha de obtención.
-3. Mostrar opinión 32-D **positiva** con fecha de obtención.
-4. Mostrar declaración provisional de agosto 2026.
-5. Recordar: en producción estos PDF se publican desde central (`sat_document.publish` / `declaration.publish`); el demo solo muestra el resultado.
-
-## 5. Alertas EFOS / cancelaciones y notificación SAT (2 min)
-
-1. Ir a **Alertas**.
-2. Mostrar alerta **EFOS** (crítica) ligada a un RFC de proveedor demo.
-3. Mostrar alerta de **cancelación**.
-4. Mostrar la notificación SAT sintética del buzón.
-
-## 6. Cierre (1 min)
-
-- Recapitular: espejo del servicio (solo lectura), bloque fiscal primero, datos ficticios, marca DEMO en CFDI, reinicio exacto en un comando.
-- Fuera de alcance hoy: emitir, cargar XML, tickets, RH, e.firma.
-- Preguntas.
-
----
-
-## Fuera de guion (no demostrar en Corte 4)
-
-| Tema de la guía completa | Estado en este guion |
-|---|---|
-| Registro / activación básica | Omitido (cuenta ya sembrada) |
-| Carga de CSD | Omitido (espejo) |
-| Crear factura / EmisorPrueba | Omitido (espejo; `403 espejo_solo_lectura`) |
-| Tickets / foto | Omitido |
-| RH (asistencia, empleados) | Omitido (`rh_enabled=false`) |
-| Baja y resguardo reales | Solo mencionar política; no ejecutar destrucción en demo compartido sin reinicio inmediato |
-
-## Después de cada sesión
-
-```bash
-PORTAL_DEMO_ALLOW_RESET=1 DATABASE_URL='…' npm run portal:demo-reset
-```
+| Entorno | Para qué | Datos |
+|---|---|---|
+| Producción (central) | Clientes reales | Reales |
+| Ensayo (`kawiil-os-ensayo`) | Pruebas de seguridad y de flujo | Empresas «(PRUEBA)» |
+| Demostración (`kawiil-os-demo`) | Presentaciones | Empresa de ejemplo cercada |
