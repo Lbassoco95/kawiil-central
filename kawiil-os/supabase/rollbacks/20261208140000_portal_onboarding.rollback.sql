@@ -1,0 +1,14 @@
+DROP FUNCTION IF EXISTS public.portal_invite_allowed(uuid);
+DROP FUNCTION IF EXISTS public.portal_onboarding_skip_sat(uuid, text);
+DROP FUNCTION IF EXISTS public.portal_onboarding_advance(uuid, text, text, text);
+DROP FUNCTION IF EXISTS public.portal_signup_submit(jsonb);
+DROP FUNCTION IF EXISTS public.portal_staff_list_requests();
+DROP FUNCTION IF EXISTS public.portal_operator_for(boolean);
+DROP TRIGGER IF EXISTS portal_onboarding_log_no_change ON public.portal_onboarding_log;
+DROP TABLE IF EXISTS public.portal_onboarding_log;
+DROP FUNCTION IF EXISTS public.portal_onboarding_log_append_only();
+DROP TABLE IF EXISTS public.portal_onboarding;
+DROP INDEX IF EXISTS public.portal_companies_rfc_uniq;
+DROP TABLE IF EXISTS public.portal_signup_requests;
+ALTER TABLE public.portal_companies DROP COLUMN IF EXISTS is_demo;
+ALTER TABLE public.portal_accounts DROP COLUMN IF EXISTS is_demo_operator;
