@@ -17,7 +17,7 @@ const IDEAS = [
   },
   {
     Icon: HandHelping,
-    title: "Decidimos contigo",
+    title: "Decidimos con usted",
     detail: "Con lo que Kawiil aprende de su negocio.",
   },
   {
@@ -133,7 +133,7 @@ export default function Ingresar() {
                   </Link>
                 </p>
                 <p className="kw-small" style={{ margin: "10px 0 0", textAlign: "center" }}>
-                  El acceso lo da Kawiil. No hay registro público.
+                  El acceso lo da Kawiil. <Link className="underline" to="/alta">Solicitar el alta de su empresa</Link>.
                 </p>
               </GlassPanel>
             </div>
