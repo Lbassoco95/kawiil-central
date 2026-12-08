@@ -24,6 +24,9 @@ enable_signup = false
 [functions.portal-api]
 verify_jwt = false
 
+[functions.portal-alta]
+verify_jwt = false
+
 [functions.portal-system-api]
 verify_jwt = false
 

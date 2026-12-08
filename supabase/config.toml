@@ -178,6 +178,8 @@ project_id = "qppfampapbxdgednkofc"
   # Portal del cliente: el JWT se valida dentro (hay rutas públicas y de cron).
   [functions.portal-api]
     verify_jwt = false
+  [functions.portal-alta]
+    verify_jwt = false
   [functions.portal-notify]
     verify_jwt = false
   [functions.portal-dropbox-sync]
