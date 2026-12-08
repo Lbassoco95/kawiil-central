@@ -68,7 +68,7 @@ export default function PeriodDownloadSearch({ direction, onResult }: Props) {
         setMsg({
           tone: data.requested_now ? "ok" : "warn",
           text: data.message || (solicitar
-            ? "Descarga solicitada. Cuando esté lista verás los resultados aquí."
+            ? "Descargue solicitada. Cuando esté lista verá los resultados aquí."
             : "Aún no hay facturas descargadas para este periodo."),
         });
         onResult(enriched);
@@ -91,7 +91,7 @@ export default function PeriodDownloadSearch({ direction, onResult }: Props) {
         <div>
           <p className="text-sm font-semibold">Buscar o descargar por periodo</p>
           <p className="text-xs text-muted-foreground">
-            CFDI {moduleHint}. Si ya están descargadas, buscamos en tu cuenta; si no, pedimos la descarga y la guardamos.
+            CFDI {moduleHint}. Si ya están descargadas, buscamos en su cuenta; si no, pedimos la descarga y la guardamos.
           </p>
         </div>
         <div role="tablist" aria-label="Tipo de periodo" className="portal-pill-group">

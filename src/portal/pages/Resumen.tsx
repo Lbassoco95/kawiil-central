@@ -131,7 +131,7 @@ function FixtureResumen() {
             data={CASHFLOW}
             source="sat"
             onExplain={() => setWhy(true)}
-            footer="Datos de ejemplo (vista de diseño). Con sesión real verás las cifras de tu cuenta."
+            footer="Datos de ejemplo (vista de diseño). Con sesión real verá las cifras de su cuenta."
           />
           <GlassPanel tone="strong">
             <div className="kw-eeff-lock">
@@ -156,7 +156,7 @@ function FixtureResumen() {
               { label: "Ocultar rastro", text: true, onClick: () => setWhy(false) },
             ]}
           >
-            En el demo estas cifras son de ejemplo. Con tu sesión verás las cifras reales de tu cuenta.
+            Estas cifras son de ejemplo. Con su sesión verá las cifras reales de su cuenta.
           </KawiilitoGuide>
           {why ? (
             <LineagePanel title="¿De dónde sale «Ingreso bruto del mes»?" subtitle={label} steps={INCOME_LINEAGE} />
@@ -183,7 +183,7 @@ function MirrorResumen() {
     callApi<Dash>("tablero.consultar", { client_id: active.client_id, year: ym.y, month: ym.m })
       .then(setD)
       .catch(() => {
-        setErr("No se pudo cargar el resumen de tu cuenta.");
+        setErr("No se pudo cargar el resumen de su cuenta.");
         setD(null);
       })
       .finally(() => setLoading(false));
@@ -194,7 +194,7 @@ function MirrorResumen() {
     return { y: dt.getFullYear(), m: dt.getMonth() + 1 };
   });
 
-  const client = active?.client_name ?? "Tu cuenta";
+  const client = active?.client_name ?? "Su cuenta";
   const label = `${MONTHS[ym.m - 1]} ${ym.y}`;
   const ingreso = d?.ingreso_bruto ?? d?.ingreso_total ?? 0;
   const gasto = d?.gasto_subtotal ?? d?.gasto_total ?? 0;
@@ -247,7 +247,7 @@ function MirrorResumen() {
       {zeroMeta ? (
         <GlassPanel style={{ marginBottom: 16 }}>
           <p className="kw-small" style={{ margin: 0 }}>
-            Totales en $0 para {client} en {label}: ya hay facturas de tu cuenta, pero algunos montos aún vienen solo como metadatos.
+            Totales en $0 para {client} en {label}: ya hay facturas de su cuenta, pero algunos montos aún vienen solo como metadatos.
             No se muestran datos de ejemplo.
           </p>
         </GlassPanel>
@@ -379,7 +379,7 @@ function MirrorResumen() {
             ]}
           >
             {origin === "kawiil"
-              ? `Estas cifras son de ${client}. Tu contador de Kawiil te apoya con lo deducible y el tratamiento correcto.`
+              ? `Estas cifras son de ${client}. Su contador de Kawiil le apoya con lo deducible y el tratamiento correcto.`
               : `Estas cifras son estimadas a partir de los CFDI de ${client}. No son consejo fiscal; consulta a un contador.`}
           </KawiilitoGuide>
           {why ? (

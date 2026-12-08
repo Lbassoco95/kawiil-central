@@ -181,7 +181,7 @@ export default function Layout() {
               <GlassPanel tone="tint" size="md" className="mb-2 max-w-xs">
                 <p className="kw-caption">Kawiilito</p>
                 <p className="kw-guide__text" style={{ marginTop: 4 }}>
-                  Te explico las cifras ya preparadas por Kawiil. No hay chat con inteligencia artificial aquí.
+                  Le explico las cifras ya preparadas por Kawiil. No hay chat con inteligencia artificial aquí.
                 </p>
                 <button type="button" className="kw-btn kw-btn--text" onClick={() => setGuideOpen(false)}>
                   Cerrar
@@ -259,8 +259,8 @@ export default function Layout() {
 
       <DemoModal open={originOpen} title="¿De dónde sale «SAT al día»?" onClose={() => setOriginOpen(false)}>
         <p className="kw-small">
-          El chip indica que las cifras del resumen vienen de los CFDI de tu cuenta que el equipo de Kawiil ya tiene listos aquí.
-          En esta fase solo consultas: no se descarga ni se consulta el SAT desde esta pantalla.
+          El chip indica que las cifras del resumen vienen de los CFDI de su cuenta que el equipo de Kawiil ya tiene listos aquí.
+          En esta fase solo consulta: no se descarga ni se consulta el SAT desde esta pantalla.
         </p>
         <button type="button" className="kw-btn kw-btn--primary" style={{ marginTop: 12 }} onClick={() => { setOriginOpen(false); navigate(href("/origen")); }}>
           Ir a Origen de datos

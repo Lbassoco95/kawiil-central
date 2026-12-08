@@ -80,7 +80,7 @@ export default function Inicio() {
     <>
       <PageTitle
         title="Resumen del servicio"
-        subtitle={active ? `${active.client_name} · Resumen de tu cuenta` : "Resumen de tu cuenta"}
+        subtitle={active ? `${active.client_name} · Resumen de su cuenta` : "Resumen de su cuenta"}
         breadcrumb={["Kawiil", "Portal", "Inicio"]}
         icon={<LayoutDashboard />}
         actions={
@@ -105,7 +105,7 @@ export default function Inicio() {
       />
       <div className="mt-3 space-y-3">
         <Notice tone="info">
-          Solo lectura: aquí ves lo que el equipo de Kawiil ya tiene listo para tu cuenta.
+          Solo lectura: aquí ves lo que el equipo de Kawiil ya tiene listo para su cuenta.
           En esta fase el bloque fiscal es el primero disponible; RH y emisión llegan después.
         </Notice>
         <ManagementLegend />

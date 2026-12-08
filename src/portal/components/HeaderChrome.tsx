@@ -46,7 +46,7 @@ export default function HeaderChrome({ companySwitcher }: Props) {
     "Empresa";
   const userName = displayFirstName(
     design ? SAMPLE_USER_NAME : me?.full_name,
-    design ? "demo.cliente@kawiil-demo.invalid" : me?.email,
+    design ? "cliente@ejemplo.invalid" : me?.email,
   );
   const part = dayPart(now);
   const dateLabel = mexicoDateLabel(now);

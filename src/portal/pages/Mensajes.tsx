@@ -9,13 +9,13 @@ export default function Mensajes() {
   const facturacionTo = isDesignPreview() ? "/facturacion" : "/facturas";
   return (
     <>
-      <PageHead title="Mensajes" subtitle="Tu equipo contable y legal" />
+      <PageHead title="Mensajes" subtitle="Su equipo contable y legal" />
       <div className="kw-grid kw-main-cols">
         <TeamChat members={TEAM} messages={CHAT} status="Equipo en línea" />
         <div className="kw-grid">
           <KawiilitoGuide
             pose="saluda"
-            title="Tu equipo te atiende aquí"
+            title="Su equipo le atiende aquí"
             actions={[
               {
                 label: "Ir a Facturación",
@@ -27,12 +27,12 @@ export default function Mensajes() {
             Escriba cuando tenga una duda contable o legal. Para emitir una factura o subir un ticket, vaya a Facturación. Sus facturas del SAT están en Ingresos y Egresos.
           </KawiilitoGuide>
           <GlassPanel>
-            <h3 className="kw-title">Quién te atiende</h3>
+            <h3 className="kw-title">Quién le atiende</h3>
             <div style={{ marginTop: 12 }}>
               <TeamRoster members={TEAM} />
             </div>
             <p className="kw-small" style={{ margin: "12px 0 0" }}>
-              Son las personas asignadas a tu proyecto contable y legal.
+              Son las personas asignadas a su proyecto contable y legal.
             </p>
           </GlassPanel>
         </div>

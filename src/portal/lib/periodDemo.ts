@@ -19,5 +19,5 @@ export function clampPeriodIndex(period: PeriodId, index: number) {
 }
 
 export function notifyPeriod(label: string) {
-  pushDemoToast({ tone: "info", text: `Periodo demo: ${label}` });
+  pushDemoToast({ tone: "info", text: `Periodo de ejemplo: ${label}` });
 }

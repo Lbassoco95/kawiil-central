@@ -21,7 +21,7 @@ type Props = {
 };
 
 /**
- * Escribe un concepto aproximado → sugiere clave SAT
+ * Escriba un concepto aproximado → sugiere clave SAT
  * (RPC portal_sat_catalog_suggest o índice local en /diseno).
  */
 export default function CatalogSuggest({
@@ -81,7 +81,7 @@ export default function CatalogSuggest({
           onChange(v);
           setQ(v);
         }}
-        placeholder={catalog === "c_ClaveProdServ" ? "Clave o escribe algo aproximado…" : "Unidad SAT"}
+        placeholder={catalog === "c_ClaveProdServ" ? "Clave o algo aproximado…" : "Unidad SAT"}
         autoComplete="off"
       />
       {catalog === "c_ClaveProdServ" && (
@@ -116,7 +116,7 @@ export default function CatalogSuggest({
       {err && <p className="text-xs text-muted-foreground">{err}</p>}
       {catalog === "c_ClaveProdServ" && (
         <p className="text-xs text-muted-foreground">
-          Búsqueda aproximada: no hace falta la clave exacta; escribe el concepto en lenguaje natural.
+          Búsqueda aproximada: no hace falta la clave exacta; escriba el concepto en lenguaje natural.
         </p>
       )}
     </div>

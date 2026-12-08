@@ -71,7 +71,7 @@ export default function SubirTicket() {
     <>
       <PageTitle
         title="Subir ticket"
-        subtitle="Sube un ticket o recibo para que emitamos tu factura · seguimiento aquí"
+        subtitle="Suba un ticket o recibo para que emitamos su factura · seguimiento aquí"
         actions={<Link className="text-sm underline" to={back}>Volver a Facturación</Link>}
       />
 

@@ -13,17 +13,17 @@ const IDEAS = [
   {
     Icon: Eye,
     title: "Interpretamos",
-    detail: "Tus cifras y tus mensajes del SAT en lenguaje claro.",
+    detail: "Sus cifras y sus mensajes del SAT en lenguaje claro.",
   },
   {
     Icon: HandHelping,
     title: "Decidimos contigo",
-    detail: "Con lo que Kawiil aprende de tu negocio.",
+    detail: "Con lo que Kawiil aprende de su negocio.",
   },
   {
     Icon: Archive,
     title: "Conservamos",
-    detail: "Tu información ordenada y a la mano.",
+    detail: "Su información ordenada y a la mano.",
   },
 ] as const;
 
@@ -69,9 +69,9 @@ export default function Ingresar() {
               />
             </div>
             <h1 className="sr-only">Kawiil OS</h1>
-            <p className="kw-login__lead">La aplicación que tu empresa necesita para ver su negocio.</p>
+            <p className="kw-login__lead">La aplicación que su empresa necesita para ver su negocio.</p>
             <p className="kw-login__support">
-              Detrás está Kawiil: te ayudamos a interpretar tu información, decidir y conservarla, mientras tú te enfocas en tu negocio.
+              Detrás está Kawiil: le ayudamos a interpretar su información, decidir y conservarla, mientras usted se enfoca en su negocio.
             </p>
           </div>
 

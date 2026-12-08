@@ -12,7 +12,7 @@ import type {
 
 export const SAMPLE_CLIENT = "Bassoco, Vega, Salas, Morales, Servicios Empresariales S.C.";
 /** Nombre de contacto demo Bassoco (semilla portal); no inventar Aldea/Horizonte. */
-export const SAMPLE_USER_NAME = "Contacto demo · Bassoco SC";
+export const SAMPLE_USER_NAME = "Contacto de ejemplo · Bassoco SC";
 export const SAMPLE_PERIOD = "Septiembre 2026";
 
 export const CASHFLOW: CashflowPoint[] = [
@@ -27,8 +27,8 @@ export const CASHFLOW: CashflowPoint[] = [
 export const INCOME_LINEAGE: LineageStep[] = [
   {
     state: "done",
-    title: "Kawiil publicó tus CFDI en el portal",
-    detail: "El equipo de Kawiil obtuvo tus comprobantes del SAT y los dejó listos en tu cuenta para consultarlos aquí.",
+    title: "Kawiil publicó sus CFDI en el portal",
+    detail: "El equipo de Kawiil obtuvo sus comprobantes del SAT y los dejó listos en su cuenta para consultarlos aquí.",
     source: "sat",
     meta: "67 comprobantes en septiembre",
     uuids: ["3F9A71C2…B04E", "A1D4E8F0…77C2"],
@@ -153,12 +153,12 @@ export const CHAT: ChatMessage[] = [
     name: "Alan Anastasio",
     area: "Contable",
     time: "Ayer 16:40",
-    text: "Ya revisamos tus facturas de septiembre. Dejamos una pregunta sobre la factura de Tulum.",
+    text: "Ya revisamos sus facturas de septiembre. Dejamos una pregunta sobre la factura de Tulum.",
   },
   {
     from: "yo",
     time: "Ayer 17:02",
-    text: "Fue el anticipo de la obra. Te mando el contrato.",
+    text: "Fue el anticipo de la obra. Le mando el contrato.",
     attachment: "contrato-tulum.pdf",
   },
   {
@@ -166,7 +166,7 @@ export const CHAT: ChatMessage[] = [
     name: "Jesús García",
     area: "Legal",
     time: "Hoy 09:15",
-    text: "Recibido. Lo revisamos y te confirmamos hoy.",
+    text: "Recibido. Lo revisamos y le confirmamos hoy.",
   },
 ];
 
@@ -182,7 +182,7 @@ export const REQUESTS: RequestItem[] = [
     kind: "factura",
     title: "Factura a Grupo Hotelero Costa Maya por $85,000",
     date: "28 sep 2026",
-    detail: "Emitida y subida por tu equipo.",
+    detail: "Emitida y subida por su equipo.",
     step: 2,
     folio: "8C1E4A27-5D3B-4F90-A6E2-7B90D1C3F548",
   },
@@ -190,7 +190,7 @@ export const REQUESTS: RequestItem[] = [
     kind: "recibo",
     title: "Recibo de gasolina, 3 fotos",
     date: "30 sep 2026",
-    detail: "Tu contador lo revisa.",
+    detail: "Su contador lo revisa.",
     step: 1,
   },
 ];

@@ -85,7 +85,7 @@ function FixtureIngresos() {
         <InvoiceTable title="Facturas más grandes" rows={INCOME_INVOICES} partyLabel="Cliente" />
         <div className="kw-grid">
           <KawiilitoGuide pose="datos" title="Confirma qué fue cada factura">
-            Kawiil propone el tipo. Tú eliges una respuesta cerrada; tu contador registra.
+            Kawiil propone el tipo. Tú eliges una respuesta cerrada; su contador registra.
           </KawiilitoGuide>
           <ClassificationPrompt
             invoice={{
@@ -101,7 +101,7 @@ function FixtureIngresos() {
               { id: "otro", label: "No, fue otra cosa" },
             ]}
             flag="El concepto dice servicio, pero la clave del CFDI parece de mercancía. Conviene revisar la emisión."
-            onAnswer={(id) => pushDemoToast({ tone: "ok", text: `Respuesta demo guardada (${id}). Su contador la verá.` })}
+            onAnswer={(id) => pushDemoToast({ tone: "ok", text: `Respuesta de ejemplo guardada (${id}). Su contador la verá.` })}
           />
           <GlassPanel>
             <p className="kw-caption">Códigos de cuenta</p>
@@ -127,7 +127,7 @@ function MirrorIngresos() {
   const [income, setIncome] = useState(0);
   const [incomeNote, setIncomeNote] = useState("");
   const [rank, setRank] = useState<ReturnType<typeof rankParties>>([]);
-  const [sourceNote, setSourceNote] = useState("facturas de tu cuenta");
+  const [sourceNote, setSourceNote] = useState("facturas de su cuenta");
   const [loading, setLoading] = useState(true);
   const [err, setErr] = useState<string | null>(null);
   const [periodRows, setPeriodRows] = useState<CfdiRow[] | null>(null);
@@ -168,12 +168,12 @@ function MirrorIngresos() {
         setPendingCobranzaCount(0);
         setIncome(0);
         setRank([]);
-        setErr("No se pudieron cargar las facturas emitidas de tu cuenta.");
+        setErr("No se pudieron cargar las facturas emitidas de su cuenta.");
       })
       .finally(() => setLoading(false));
   }, [active, bounds.start, bounds.end, bounds.label]);
 
-  const client = active?.client_name ?? "Tu cuenta";
+  const client = active?.client_name ?? "Su cuenta";
   const kpiNote = income > 0
     ? `${incomeNote} · ${count} CFDI · ${sourceNote}`
     : `${incomeNote} · ${count} CFDI · ${sourceNote}`;

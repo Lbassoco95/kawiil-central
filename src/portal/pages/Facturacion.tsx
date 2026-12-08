@@ -31,7 +31,7 @@ export default function Facturacion() {
         <Link to="/diseno/facturas/ticket" className="block rounded-2xl border bg-card p-6 transition hover:border-[var(--kawiil-blue)]">
           <Upload className="mb-3" style={{ color: "var(--kawiilito-orange)" }} />
           <h2 className="text-lg font-semibold">Subir ticket</h2>
-          <p className="mt-2 text-sm text-muted-foreground">Subir ticket para que emitamos tu factura (foto, galería o archivo).</p>
+          <p className="mt-2 text-sm text-muted-foreground">Subir ticket para que emitamos su factura (foto, galería o archivo).</p>
           <span className="kw-btn mt-4 inline-flex">Subir ticket</span>
         </Link>
       </div>

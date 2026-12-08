@@ -44,7 +44,7 @@ export default function AuthShell({ title, children }: { title: string; children
                 Todo lo que Kawiil trabaja por usted, en un solo lugar.
               </h2>
               <p className="max-w-md text-sm text-white/80">
-                Resumen, facturación, documentos y alertas de tu cuenta. En esta fase solo consultas: no cargas XML ni consultas el SAT desde aquí.
+                Resumen, facturación, documentos y alertas de su cuenta. En esta fase solo consultas: no cargas XML ni consultas el SAT desde aquí.
               </p>
             </div>
             <p className="text-[11px] text-white/60">© {new Date().getFullYear()} Kawiil · Portal del cliente</p>

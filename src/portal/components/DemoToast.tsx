@@ -23,7 +23,7 @@ export default function DemoToastHost() {
   return (
     <div className="kw-toast" role="status" aria-live="polite" style={{ borderColor: color }}>
       <span className="kw-caption" style={{ color }}>
-        {toast.tone === "ok" ? "Listo" : toast.tone === "warn" ? "Aviso" : "Demo"}
+        {toast.tone === "ok" ? "Listo" : toast.tone === "warn" ? "Aviso" : "Ejemplo"}
       </span>
       <p className="kw-small" style={{ margin: "2px 0 0" }}>
         {toast.text}

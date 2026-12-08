@@ -18,20 +18,20 @@ export default function Buzon() {
             unread
             title="Requerimiento de información sobre ingresos de 2025"
             folio="REQ-2026-0045671"
-            summary="El SAT pide aclarar la diferencia entre los ingresos que declaraste en 2025 y los CFDI que tiene registrados. Hay un plazo para responder y tu contador ya puede preparar la respuesta."
+            summary="El SAT pide aclarar la diferencia entre los ingresos que declaraste en 2025 y los CFDI que tiene registrados. Hay un plazo para responder y su contador ya puede preparar la respuesta."
             points={[
               { label: "Qué pide", value: "Aclarar diferencia de ingresos 2025" },
               { label: "Plazo", value: "15 días hábiles desde la notificación" },
-              { label: "Quién actúa", value: "Tu contador" },
+              { label: "Quién actúa", value: "Su contador" },
             ]}
             reviewed={false}
             onOpenOriginal={() => {
               setOriginal({
                 title: "Requerimiento de información sobre ingresos de 2025",
                 folio: "REQ-2026-0045671",
-                body: "Texto de ejemplo del mensaje original del SAT (demo). Aquí se abre el documento original que el equipo publica.",
+                body: "Texto de ejemplo del mensaje original del SAT (ejemplo). Aquí se abre el documento original que el equipo publica.",
               });
-              pushDemoToast({ tone: "info", text: "Mensaje original abierto (demo)." });
+              pushDemoToast({ tone: "info", text: "Mensaje original abierto (ejemplo)." });
             }}
           />
           <MailboxCard
@@ -39,7 +39,7 @@ export default function Buzon() {
             kind="Comunicado"
             date="12 sep 2026"
             title="Aviso de actualización de datos del contribuyente"
-            summary="Es un aviso general del SAT. No pide ninguna acción de tu parte por ahora."
+            summary="Es un aviso general del SAT. No pide ninguna acción de su parte por ahora."
             points={[
               { label: "Qué es", value: "Comunicado informativo" },
               { label: "Acción", value: "Ninguna" },
@@ -55,7 +55,7 @@ export default function Buzon() {
         </div>
         <div className="kw-grid">
           <KawiilitoGuide pose="pendientes" title="Tienes 1 mensaje con plazo">
-            Abre el requerimiento. Kawiil ya te dice qué pide y tu contador lo está revisando.
+            Abra el requerimiento. Kawiil ya le dice qué pide y su contador lo está revisando.
           </KawiilitoGuide>
           <GlassPanel>
             <h3 className="kw-title">Cómo leer estos resúmenes</h3>

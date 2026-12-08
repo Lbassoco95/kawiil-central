@@ -31,7 +31,7 @@ export default function Facturas() {
 
       <GlassPanel style={{ marginBottom: 16 }}>
         <p className="kw-small" style={{ margin: 0 }}>
-          Aquí no verás el archivo SatGo. Para CFDI ya publicados y cobranza PUE/PPD ve a{" "}
+          Aquí no verá el archivo SatGo. Para CFDI ya publicados y cobranza PUE/PPD ve a{" "}
           <Link className="underline" to={design ? "/diseno/ingresos" : "/ingresos"}>Ingresos</Link>
           {" "}o{" "}
           <Link className="underline" to={design ? "/diseno/egresos" : "/egresos"}>Egresos</Link>.
@@ -73,7 +73,7 @@ export default function Facturas() {
           </div>
           <h2 className="text-lg font-semibold">Subir ticket</h2>
           <p className="mt-2 text-sm text-muted-foreground">
-            Subir ticket para que emitamos tu factura (foto, galería o archivo).
+            Subir ticket para que emitamos su factura (foto, galería o archivo).
           </p>
           <span className="kw-btn mt-4 inline-flex">Subir ticket</span>
         </Link>
