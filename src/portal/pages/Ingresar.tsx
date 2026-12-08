@@ -5,7 +5,6 @@ import { GlassPanel, IconBadge, KwButton } from "../design/primitives";
 import { POSE_SRC } from "../design/assets";
 import BrandLogo from "../design/BrandLogo";
 import { useTheme } from "../design/ThemeProvider";
-import { DEMO_FISCAL_MARK, isPortalDemoMode } from "../lib/demo";
 import { db } from "../lib/supabase";
 import { usePortal } from "../lib/session";
 import { isDesignPreview } from "../lib/designPreview";
@@ -14,17 +13,17 @@ const IDEAS = [
   {
     Icon: Eye,
     title: "Interpretamos",
-    detail: "Tus cifras y tus mensajes del SAT en lenguaje claro.",
+    detail: "Sus cifras y sus mensajes del SAT en lenguaje claro.",
   },
   {
     Icon: HandHelping,
     title: "Decidimos contigo",
-    detail: "Con lo que Kawiil aprende de tu negocio.",
+    detail: "Con lo que Kawiil aprende de su negocio.",
   },
   {
     Icon: Archive,
     title: "Conservamos",
-    detail: "Tu información ordenada y a la mano.",
+    detail: "Su información ordenada y a la mano.",
   },
 ] as const;
 
@@ -32,7 +31,6 @@ export default function Ingresar() {
   const { session } = usePortal();
   const navigate = useNavigate();
   const { theme, toggle } = useTheme();
-  const demo = isPortalDemoMode();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -54,11 +52,6 @@ export default function Ingresar() {
 
   return (
     <div className="kw-login">
-      {demo && (
-        <div className="kw-demo-banner" role="status">
-          Entorno de demostración · {DEMO_FISCAL_MARK}
-        </div>
-      )}
       <div className="kw-stage kw-login__stage">
         <div className="kw-login__card">
           <div className="flex justify-end">
@@ -76,9 +69,9 @@ export default function Ingresar() {
               />
             </div>
             <h1 className="sr-only">Kawiil OS</h1>
-            <p className="kw-login__lead">La aplicación que tu empresa necesita para ver su negocio.</p>
+            <p className="kw-login__lead">La aplicación que su empresa necesita para ver su negocio.</p>
             <p className="kw-login__support">
-              Detrás está Kawiil: te ayudamos a interpretar tu información, decidir y conservarla, mientras tú te enfocas en tu negocio.
+              Detrás está Kawiil: le ayudamos a interpretar su información, decidir y conservarla, mientras usted se enfoca en su negocio.
             </p>
           </div>
 

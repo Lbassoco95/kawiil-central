@@ -114,7 +114,7 @@ export default function FacturaDetalle() {
       {!err && !d && <Empty>Cargando…</Empty>}
       {blockedDidactic && (
         <Empty>
-          Esta factura no pertenece a tu cuenta.{" "}
+          Esta factura no pertenece a su cuenta.{" "}
           <Link className="underline" to={backTo}>{backLabel}</Link>
         </Empty>
       )}
@@ -286,7 +286,7 @@ export default function FacturaDetalle() {
           <section className="rounded-xl border bg-card p-4">
             <h2 className="text-lg">Complementos de pago (PPD)</h2>
             <p className="mt-1 text-xs text-muted-foreground">
-              Fechas, montos y folio del CFDI de pago publicados en tu cuenta.
+              Fechas, montos y folio del CFDI de pago publicados en su cuenta.
               Si hay cobranza con complemento, aquí debe verse el detalle — no solo la etiqueta.
             </p>
             {complementRows.length === 0 ? (

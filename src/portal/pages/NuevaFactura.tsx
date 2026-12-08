@@ -194,7 +194,7 @@ export default function NuevaFactura() {
         <div className="mt-3 grid gap-3 md:grid-cols-3">
           <div>
             <Label htmlFor="tpl-id">Id interno</Label>
-            <Input id="tpl-id" className="kw-mono" value={internalId} onChange={(e) => setInternalId(e.target.value)} placeholder="auto o tu clave" />
+            <Input id="tpl-id" className="kw-mono" value={internalId} onChange={(e) => setInternalId(e.target.value)} placeholder="auto o su clave" />
           </div>
           <div>
             <Label htmlFor="tpl-label">Nombre de la plantilla</Label>
@@ -317,7 +317,7 @@ export default function NuevaFactura() {
         <fieldset className="grid gap-3 rounded-xl border p-4 md:grid-cols-2">
           <legend className="px-1 font-semibold">Cobro</legend>
           <div>
-            <Label htmlFor="p-met">¿Ya te pagaron?</Label>
+            <Label htmlFor="p-met">¿Ya le pagaron?</Label>
             <select
               id="p-met"
               className="h-10 w-full rounded-md border px-2"
@@ -333,7 +333,7 @@ export default function NuevaFactura() {
             </select>
           </div>
           <div>
-            <Label htmlFor="p-forma">Cómo te pagaron (o pagarán)</Label>
+            <Label htmlFor="p-forma">Cómo le pagaron (o pagarán)</Label>
             <select id="p-forma" className="h-10 w-full rounded-md border px-2" value={b.formaPago} onChange={(e) => setB({ ...b, formaPago: e.target.value })}>
               {C_FORMA_PAGO.map((f) => <option key={f.clave} value={f.clave}>{f.clave} · {f.descripcion}</option>)}
             </select>

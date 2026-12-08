@@ -1,6 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { shouldHideDidacticFixtures, shouldUseDemoFixtures } from "../../portal/lib/dataMode";
-import { isPortalDemoMode } from "../../portal/lib/demo";
 import { partyName, rankParties, type MirrorCfdi } from "../../portal/lib/mirrorInvoiceMap";
 
 describe("dataMode (fase 1 espejo)", () => {
@@ -10,9 +9,7 @@ describe("dataMode (fase 1 espejo)", () => {
     window.history.replaceState({}, "", originalPath || "/");
   });
 
-  it("no usa fixtures solo por VITE_PORTAL_DEMO_MODE (banner ≠ dataset)", () => {
-    // En vitest la env de build no activa demo; la regla de producto es: fixtures ≠ demo banner.
-    expect(isPortalDemoMode()).toBe(false);
+  it("no usa fixtures fuera de la vista de diseño", () => {
     expect(shouldUseDemoFixtures()).toBe(false);
   });
 

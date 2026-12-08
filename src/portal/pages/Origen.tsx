@@ -7,11 +7,11 @@ import type { Source } from "../design/types";
 const COPY: Record<Source, { title: string; body: string }> = {
   sat: {
     title: "CFDI · SAT",
-    body: "Son las facturas (CFDI) de tu cuenta. El equipo de Kawiil las obtiene del SAT y las deja listas aquí para que las consultes. Desde esta pantalla no se descarga ni se consulta el SAT.",
+    body: "Son las facturas (CFDI) de su cuenta. El equipo de Kawiil las obtiene del SAT y las deja listas aquí para que las consulte. Desde esta pantalla no se descarga ni se consulta el SAT.",
   },
   buzon: {
     title: "Buzón tributario",
-    body: "Avisos del SAT relacionados con tu cuenta, ya listos en el portal con un resumen claro.",
+    body: "Avisos del SAT relacionados con su cuenta, ya listos en el portal con un resumen claro.",
   },
   estados: {
     title: "Estados financieros",
@@ -19,7 +19,7 @@ const COPY: Record<Source, { title: string; body: string }> = {
   },
   manual: {
     title: "Captura manual",
-    body: "Datos que tu equipo de Kawiil registró a mano y dejó disponibles en tu cuenta.",
+    body: "Datos que su equipo de Kawiil registró a mano y dejó disponibles en su cuenta.",
   },
   pendiente: {
     title: "Pendiente",
@@ -40,9 +40,9 @@ export default function Origen() {
       <div className="kw-grid kw-main-cols">
         <div className="kw-grid">
           <GlassPanel>
-            <h3 className="kw-title">De dónde salen tus cifras</h3>
+            <h3 className="kw-title">De dónde salen sus cifras</h3>
             <p className="kw-small" style={{ marginTop: 8 }}>
-              Aquí ves la información de tu cuenta que el equipo de Kawiil ya tiene lista. En esta fase solo consultas; no hay cargas ni consultas al SAT desde el portal.
+              Aquí ves la información de su cuenta que el equipo de Kawiil ya tiene lista. En esta fase solo consultas; no hay cargas ni consultas al SAT desde el portal.
             </p>
             <ul style={{ listStyle: "none", margin: "16px 0 0", padding: 0, display: "grid", gap: 12 }}>
               {(["sat", "buzon", "estados", "manual", "pendiente"] as Source[]).map((source) => (
@@ -60,7 +60,7 @@ export default function Origen() {
           title="Cada número tiene un chip"
           actions={[{ label: "Ver ejemplo de rastro", primary: true, onClick: () => setOpen("sat") }]}
         >
-          Toca «¿De dónde sale?» en cualquier cifra. Te muestro el rastro de esa factura o dato en tu cuenta.
+          Toque «¿De dónde sale?» en cualquier cifra. Le muestro el rastro de esa factura o dato en su cuenta.
         </KawiilitoGuide>
       </div>
 

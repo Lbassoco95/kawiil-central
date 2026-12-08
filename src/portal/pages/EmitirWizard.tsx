@@ -295,7 +295,7 @@ export default function EmitirWizard() {
         setMsg({ tone: r.prueba ? "warn" : "ok", text: `Factura ${r.uuid} · ${fmtMoney(r.totales.total)}` });
       } else if (tipo === "P") {
         const row = ppd.find((p) => p.id === selectedPpd);
-        if (!row) throw new PortalApiError("dato", "Elige la factura PPD.");
+        if (!row) throw new PortalApiError("dato", "Elija la factura PPD.");
         const r = await callApi<{ uuid: string; prueba: boolean; paid_amount: number }>("facturas.complemento_pago", {
           client_id: active.client_id,
           forma_pago: formaPago,
@@ -324,7 +324,7 @@ export default function EmitirWizard() {
       <>
         <PageTitle
           title="Emitir"
-          subtitle="Elige el tipo de comprobante. Luego te guiamos campo por campo."
+          subtitle="Elija el tipo de comprobante. Luego le guiamos campo por campo."
           actions={<Link className="text-sm underline" to={back}>Volver</Link>}
         />
         <div className="grid gap-3 md:grid-cols-3">
@@ -419,7 +419,7 @@ export default function EmitirWizard() {
         <section className="space-y-3 rounded-xl border p-4">
           <h2 className="font-semibold">2. Conceptos, impuestos y montos</h2>
           <p className="text-sm text-muted-foreground">
-            Captura el producto, revisa la clave SAT (búsqueda aproximada) y el IVA de cada partida antes de continuar.
+            Capture el producto, revise la clave SAT (búsqueda aproximada) y el IVA de cada partida antes de continuar.
           </p>
           {concepts.length > 0 && (
             <div className="flex flex-wrap gap-2">
@@ -520,7 +520,7 @@ export default function EmitirWizard() {
           <h2 className="font-semibold">3. Cobro</h2>
           <div className="grid gap-3 md:grid-cols-2">
             <div>
-              <Label>¿Ya te pagaron?</Label>
+              <Label>¿Ya le pagaron?</Label>
               <select className="h-10 w-full rounded-md border px-2" value={metodoPago} onChange={(e) => {
                 const m = e.target.value as "PUE" | "PPD";
                 setMetodoPago(m);
@@ -557,14 +557,14 @@ export default function EmitirWizard() {
         <section className="space-y-3 rounded-xl border p-4">
           <h2 className="font-semibold">1. Factura PPD pendiente</h2>
           {ppd.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No hay PPD pendientes. Emite primero una factura de ingreso con método PPD.</p>
+            <p className="text-sm text-muted-foreground">No hay PPD pendientes. Emita primero una factura de ingreso con método PPD.</p>
           ) : (
             <select className="h-10 w-full rounded-md border px-2" value={selectedPpd} onChange={(e) => {
               setSelectedPpd(e.target.value);
               const f = ppd.find((p) => p.id === e.target.value);
               if (f) setPayAmount(String(Math.max(0, Number(f.total) - Number(f.paid_amount ?? 0)).toFixed(2)));
             }}>
-              <option value="">Elige…</option>
+              <option value="">Elija…</option>
               {ppd.map((f) => (
                 <option key={f.id} value={f.id}>{(f.nombre_receptor || f.rfc_receptor)} · {fmtMoney(f.total)}</option>
               ))}

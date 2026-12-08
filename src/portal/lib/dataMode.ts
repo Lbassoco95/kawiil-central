@@ -3,7 +3,7 @@
  * Nunca implica pulls a SAT/Moffin/SatGo desde el navegador.
  *
  * Fixtures sintéticos (hoteles Tulum / Aldea del Sol) solo en `/diseno`.
- * `VITE_PORTAL_DEMO_MODE` controla banner/marca DEMO, no la fuente de datos:
+ * El modo demostración ya no existe: la empresa de ejemplo es una empresa marcada en el servidor.
  * con sesión autenticada siempre se lee Facturación (`tablero.consultar` / `facturas.listar`).
  */
 import { isDesignPreview } from "./designPreview";

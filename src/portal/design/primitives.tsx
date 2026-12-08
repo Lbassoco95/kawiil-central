@@ -44,10 +44,10 @@ export function IconBadge({
 }
 
 const SOURCES: Record<Source, { label: string; via: string; color: string }> = {
-  sat: { label: "CFDI · SAT", via: "facturas de tu cuenta", color: "var(--kawiil-blue)" },
+  sat: { label: "CFDI · SAT", via: "facturas de su cuenta", color: "var(--kawiil-blue)" },
   savio: { label: "Cobranza", via: "seguimiento", color: "var(--kawiil-mint)" },
-  manual: { label: "Captura manual", via: "registrado por tu equipo", color: "var(--ink-muted)" },
-  estados: { label: "Estados financieros", via: "archivo de tu cuenta", color: "var(--kawiilito-orange)" },
+  manual: { label: "Captura manual", via: "registrado por su equipo", color: "var(--ink-muted)" },
+  estados: { label: "Estados financieros", via: "archivo de su cuenta", color: "var(--kawiilito-orange)" },
   buzon: { label: "Buzón tributario", via: "avisos del SAT", color: "var(--kawiilito-orange)" },
   pendiente: { label: "Pendiente", via: "", color: "var(--caution-text)" },
 };
@@ -60,9 +60,9 @@ const TONES: Record<KpiTone, string> = {
 };
 
 const PROPOSAL: Record<ProposalStatus, { word: string; color: string }> = {
-  confirmada: { word: "Registrada por tu contador", color: "var(--positive-text)" },
-  sugerida: { word: "Propuesta de Kawiil · falta tu respuesta", color: "var(--link)" },
-  cliente: { word: "Confirmado por ti · lo registra tu contador", color: "var(--link)" },
+  confirmada: { word: "Registrada por su contador", color: "var(--positive-text)" },
+  sugerida: { word: "Propuesta de Kawiil · falta su respuesta", color: "var(--link)" },
+  cliente: { word: "Confirmado por ti · lo registra su contador", color: "var(--link)" },
   revisar: { word: "Por revisar", color: "var(--caution-text)" },
 };
 
@@ -438,7 +438,7 @@ export function KawiilitoGuide({
   className?: string;
 }) {
   return (
-    <div className={cx("kw-guide", side === "right" && "kw-guide--right", className)} role="complementary" aria-label="Kawiilito, tu guía">
+    <div className={cx("kw-guide", side === "right" && "kw-guide--right", className)} role="complementary" aria-label="Kawiilito, su guía">
       <img className="kw-guide__mascot" src={POSE_SRC[pose]} alt="Kawiilito" />
       <GlassPanel tone="tint" padded={false} className="kw-guide__bubble" size="md">
         <div className="kw-guide__name kw-caption">
@@ -817,13 +817,13 @@ export function MailboxCard({
         <div className="kw-mail__meta">
           <SourceChip source="buzon" label="Buzón tributario" />
           <span className="kw-small" style={{ color: reviewed ? "var(--positive-text)" : "var(--caution-text)" }}>
-            {reviewed ? "Revisado por tu contador" : "Tu contador aún lo revisa"}
+            {reviewed ? "Revisado por su contador" : "Su contador aún lo revisa"}
           </span>
         </div>
         <KwButton
           onClick={() => {
             if (onOpenOriginal) onOpenOriginal();
-            else pushDemoToast({ tone: "info", text: "En el demo: el mensaje original del SAT se muestra en un panel (abre el botón desde Buzón)." });
+            else pushDemoToast({ tone: "info", text: "En esta vista: el mensaje original del SAT se muestra en un panel (abre el botón desde Buzón)." });
           }}
         >
           Ver mensaje original
@@ -878,7 +878,7 @@ export function ClassificationPrompt({
       {ans ? (
         <div className="kw-cls__done">
           <span className="kw-prop__state" style={{ color: "var(--positive-text)" }}>
-            Registramos tu respuesta. Tu contador lo confirma.
+            Registramos su respuesta. Su contador lo confirma.
           </span>
         </div>
       ) : (
@@ -955,7 +955,7 @@ export function InsightList({ title, subtitle, items, footer }: { title?: string
 
 export function TeamRoster({ members, label }: { members: TeamMember[]; label?: string }) {
   return (
-    <div className="kw-team" role="list" aria-label={label || "Tu equipo en Kawiil"}>
+    <div className="kw-team" role="list" aria-label={label || "Su equipo en Kawiil"}>
       {members.map((m, i) => {
         const ini = m.name
           .split(" ")
@@ -998,9 +998,9 @@ export function TeamChat({
     <GlassPanel padded={false} className="kw-chat">
       <div className="kw-chart__head">
         <div>
-          <h3 className="kw-title">{title || "Mensajes con tu equipo"}</h3>
+          <h3 className="kw-title">{title || "Mensajes con su equipo"}</h3>
           <p className="kw-small" style={{ margin: "2px 0 0" }}>
-            {subtitle || "Tu equipo contable y legal te responde en este chat."}
+            {subtitle || "Su equipo contable y legal le responde en este chat."}
           </p>
         </div>
         {status ? <span className="kw-caption">{status}</span> : null}
@@ -1026,17 +1026,17 @@ export function TeamChat({
           if (!t) return;
           setMsgs((prev) => [...prev, { from: "yo", time: "Ahora", text: t }]);
           setDraft("");
-          pushDemoToast({ tone: "ok", text: "Mensaje enviado al equipo (demo local)." });
+          pushDemoToast({ tone: "ok", text: "Mensaje enviado al equipo (solo en este dispositivo)." });
         }}
       >
         <label className="kw-label" style={{ flex: 1 }}>
-          <span className="kw-sr">Escribe un mensaje</span>
+          <span className="kw-sr">Escriba un mensaje</span>
           <textarea
             className="kw-field"
             rows={2}
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
-            placeholder="Escribe a tu equipo…"
+            placeholder="Escriba a su equipo…"
           />
         </label>
         <KwButton variant="primary" type="submit">
@@ -1063,7 +1063,7 @@ export function InvoiceRequestForm({
       <GlassPanel padded={false} className="kw-form" as="section">
         <div className="kw-cls__done">
           <span className="kw-prop__state" style={{ color: "var(--positive-text)" }}>
-            Solicitud enviada. La verás en el seguimiento con estatus «Solicitada».
+            Solicitud enviada. La verá en el seguimiento con estatus «Solicitada».
           </span>
         </div>
         <KwButton
@@ -1080,7 +1080,7 @@ export function InvoiceRequestForm({
     <GlassPanel padded={false} className="kw-form" as="section">
       <div>
         <h3 className="kw-title">Solicitar una factura</h3>
-        <p className="kw-small" style={{ margin: "2px 0 0" }}>Tu equipo la emite y te avisa aquí cuando esté lista.</p>
+        <p className="kw-small" style={{ margin: "2px 0 0" }}>Su equipo la emite y le avisa aquí cuando esté lista.</p>
       </div>
       <form
         className="grid"
@@ -1094,7 +1094,7 @@ export function InvoiceRequestForm({
             concepto: String(fd.get("concepto") || ""),
           };
           onSubmitted?.(payload);
-          pushDemoToast({ tone: "ok", text: "Solicitud de factura registrada en el demo (local)." });
+          pushDemoToast({ tone: "ok", text: "Solicitud de factura registrada (solo en este dispositivo)." });
           setSent(true);
           e.currentTarget.reset();
         }}
@@ -1143,16 +1143,16 @@ export function UploadBox({
       text:
         source === "foto"
           ? `Foto lista: ${next.map((f) => f.name).join(", ")}. Estatus: Subido → En revisión.`
-          : `Ticket(s) agregados desde ${source === "galeria" ? "galería" : "archivo"} para que emitamos tu factura.`,
+          : `Ticket(s) agregados desde ${source === "galeria" ? "galería" : "archivo"} para que emitamos su factura.`,
     });
   };
 
   return (
     <GlassPanel padded={false} className="kw-form" as="section">
       <div>
-        <h3 className="kw-title">Subir ticket para que emitamos tu factura</h3>
+        <h3 className="kw-title">Subir ticket para que emitamos su factura</h3>
         <p className="kw-small" style={{ margin: "2px 0 0" }}>
-          Toma una foto, elige de la galería o sube un archivo. Kawiil revisa el ticket y emite tu factura. En el demo se guarda en este dispositivo.
+          Tome una foto, elija de la galería o suba un archivo. Kawiil revisa el ticket y emite su factura. Aquí se guarda en este dispositivo.
         </p>
       </div>
       <input
@@ -1209,7 +1209,7 @@ export function UploadBox({
         }}
       >
         <p className="kw-title" style={{ fontSize: 16 }}>O arrastra archivos aquí</p>
-        <p className="kw-small" style={{ margin: 0 }}>JPG, PNG, HEIC o PDF · demo local</p>
+        <p className="kw-small" style={{ margin: 0 }}>JPG, PNG, HEIC o PDF · solo en este dispositivo</p>
       </div>
       {files.length ? (
         <ul className="kw-small" style={{ margin: 0, paddingLeft: 18 }}>

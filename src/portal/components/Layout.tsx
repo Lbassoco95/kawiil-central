@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { ChevronLeft, ChevronRight, LogOut, Menu, Moon, MoreHorizontal, Sun, X } from "lucide-react";
 import { usePortal } from "../lib/session";
-import { DEMO_FISCAL_MARK, isPortalDemoMode } from "../lib/demo";
 import { db } from "../lib/supabase";
 import { callApi } from "../lib/api";
 import { ALL_NAV, MORE_NAV, PRIMARY_NAV, navVisible } from "../lib/nav";
@@ -15,12 +14,11 @@ import DemoToastHost from "./DemoToast";
 import DemoModal from "./DemoModal";
 import HeaderChrome from "./HeaderChrome";
 
-const SIDE_KEY = "kawiil-os-demo-sidebar-collapsed";
+const SIDE_KEY = "kawiil-os-sidebar-collapsed";
 
 export default function Layout() {
   const { me, active, setActive, refresh } = usePortal();
   const navigate = useNavigate();
-  const demo = isPortalDemoMode() || isDesignPreview();
   const { theme, toggle } = useTheme();
   const [moreOpen, setMoreOpen] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -62,14 +60,15 @@ export default function Layout() {
       >
         Saltar al contenido
       </a>
-      {demo && (
-        <div className="kw-demo-banner" role="status">
-          Entorno de demostración · {DEMO_FISCAL_MARK}
+
+      {active?.is_demo && (
+        <div className="kw-notice" role="status">
+          Esta empresa es de ejemplo: los datos no son reales y no se emite ningún comprobante.
         </div>
       )}
 
       {(me?.module_notices ?? []).length > 0 && (
-        <div className="kw-demo-banner" role="status" style={{ background: "var(--kawiil-blue, #0000a1)", color: "#fff" }}>
+        <div className="kw-notice" role="status" style={{ background: "var(--kawiil-blue, #0000a1)", color: "#fff" }}>
           <strong>Qué cambió: </strong>
           {(me?.module_notices ?? []).map((n) => `${n.name} ya está disponible. ${n.description}`).join(" ")}{" "}
           <button className="underline" onClick={async () => { await callApi("sesion.avisos_vistos", {}); await refresh(); }}>Entendido</button>
@@ -87,7 +86,6 @@ export default function Layout() {
             >
               <Menu size={18} strokeWidth={1.75} />
             </button>
-            {demo && <span className="kw-caption kw-header__demo">DEMO</span>}
 
             <HeaderChrome
               companySwitcher={
@@ -183,7 +181,7 @@ export default function Layout() {
               <GlassPanel tone="tint" size="md" className="mb-2 max-w-xs">
                 <p className="kw-caption">Kawiilito</p>
                 <p className="kw-guide__text" style={{ marginTop: 4 }}>
-                  Te explico las cifras ya preparadas por Kawiil. No hay chat con inteligencia artificial aquí.
+                  Le explico las cifras ya preparadas por Kawiil. No hay chat con inteligencia artificial aquí.
                 </p>
                 <button type="button" className="kw-btn kw-btn--text" onClick={() => setGuideOpen(false)}>
                   Cerrar
@@ -261,8 +259,8 @@ export default function Layout() {
 
       <DemoModal open={originOpen} title="¿De dónde sale «SAT al día»?" onClose={() => setOriginOpen(false)}>
         <p className="kw-small">
-          El chip indica que las cifras del resumen vienen de los CFDI de tu cuenta que el equipo de Kawiil ya tiene listos aquí.
-          En esta fase solo consultas: no se descarga ni se consulta el SAT desde esta pantalla.
+          El chip indica que las cifras del resumen vienen de los CFDI de su cuenta que el equipo de Kawiil ya tiene listos aquí.
+          En esta fase solo consulta: no se descarga ni se consulta el SAT desde esta pantalla.
         </p>
         <button type="button" className="kw-btn kw-btn--primary" style={{ marginTop: 12 }} onClick={() => { setOriginOpen(false); navigate(href("/origen")); }}>
           Ir a Origen de datos

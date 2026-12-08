@@ -59,7 +59,7 @@
 }
 
 @layer components {
-  .kw-demo-banner {
+  .kw-notice {
     background: var(--kawiilito-orange);
     color: var(--on-accent);
     text-align: center;

@@ -1,20 +1,19 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { DEMO_FISCAL_MARK, isPortalDemoMode } from "../../portal/lib/demo";
+import { existsSync } from "node:fs";
 
 const root = resolve(__dirname, "../../..");
 const constants = JSON.parse(readFileSync(resolve(root, "kawiil-os/demo/constants.json"), "utf8"));
 const dataset = JSON.parse(readFileSync(resolve(root, "kawiil-os/demo/fixtures/mirror-dataset.json"), "utf8"));
 
 describe("demo espejo (Corte 4)", () => {
-  it("expone la marca fiscal canónica", () => {
-    expect(DEMO_FISCAL_MARK).toBe("DEMO — sin validez fiscal");
-    expect(constants.mark).toBe(DEMO_FISCAL_MARK);
-  });
-
-  it("solo activa el modo demo con la bandera de build", () => {
-    expect(isPortalDemoMode()).toBe(false);
+  it("el producto ya no tiene modo demostración en el cliente", () => {
+    expect(existsSync(resolve(root, "src/portal/lib/demo.ts"))).toBe(false);
+    for (const f of ["components/Layout.tsx", "components/AuthShell.tsx", "pages/Ingresar.tsx"]) {
+      const src = readFileSync(resolve(root, "src/portal", f), "utf8");
+      expect(src).not.toMatch(/DEMO_FISCAL_MARK|isPortalDemoMode|Entorno de demostración|kawiil-demo-banner/);
+    }
   });
 
   it("el fixture cubre el espejo sin RH ni emisión", () => {

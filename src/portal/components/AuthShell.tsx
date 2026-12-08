@@ -1,17 +1,10 @@
 import type { ReactNode } from "react";
 import BrandLogo from "../design/BrandLogo";
 import { LOGO } from "../design/assets";
-import { DEMO_FISCAL_MARK, isPortalDemoMode } from "../lib/demo";
 
 export default function AuthShell({ title, children }: { title: string; children: ReactNode }) {
-  const demo = isPortalDemoMode();
   return (
     <div className="flex min-h-screen flex-col bg-background" style={{ paddingTop: "env(safe-area-inset-top)" }}>
-      {demo && (
-        <div className="kw-demo-banner" role="status">
-          Entorno de demostración · {DEMO_FISCAL_MARK}
-        </div>
-      )}
       <div className="grid flex-1 grid-cols-1 lg:grid-cols-2">
         <div className="flex items-center justify-center px-4 py-10 sm:px-8">
           <main className="w-full max-w-sm space-y-6">
@@ -19,7 +12,7 @@ export default function AuthShell({ title, children }: { title: string; children
               <BrandLogo variant="horizontal" tone="blue" height={40} />
               <div>
                 <p className="text-base font-semibold tracking-tight gradient-text">
-                  Kawiil OS{demo ? " · DEMO" : ""}
+                  Kawiil OS
                 </p>
                 <h1 className="mt-1 text-sm text-muted-foreground">{title}</h1>
               </div>
@@ -44,11 +37,6 @@ export default function AuthShell({ title, children }: { title: string; children
           <div className="relative z-10 flex h-full flex-col justify-between p-12 text-white">
             <div className="flex items-center gap-3">
               <img src={LOGO.horizontalWhite} alt="" className="h-9 w-auto object-contain" />
-              {demo && (
-                <span className="rounded-md border border-white/40 bg-white/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider">
-                  DEMO
-                </span>
-              )}
             </div>
             <div className="space-y-4">
               <p className="text-xs font-medium uppercase tracking-[0.18em] text-white/70">Portal del cliente</p>
@@ -56,7 +44,7 @@ export default function AuthShell({ title, children }: { title: string; children
                 Todo lo que Kawiil trabaja por usted, en un solo lugar.
               </h2>
               <p className="max-w-md text-sm text-white/80">
-                Resumen, facturación, documentos y alertas de tu cuenta. En esta fase solo consultas: no cargas XML ni consultas el SAT desde aquí.
+                Resumen, facturación, documentos y alertas de su cuenta. En esta fase solo consultas: no cargas XML ni consultas el SAT desde aquí.
               </p>
             </div>
             <p className="text-[11px] text-white/60">© {new Date().getFullYear()} Kawiil · Portal del cliente</p>

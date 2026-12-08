@@ -80,7 +80,7 @@ function FixtureEgresos() {
         <InvoiceTable title="Facturas más grandes" rows={EXPENSE_INVOICES} partyLabel="Proveedor" />
         <div className="kw-grid">
           <KawiilitoGuide pose="pendientes" title="Hay facturas por clasificar">
-            Empieza por las de café y gasolina. Una respuesta cerrada basta para que tu contador registre.
+            Empieza por las de café y gasolina. Una respuesta cerrada basta para que su contador registre.
           </KawiilitoGuide>
           <ClassificationPrompt
             kind="gasto"
@@ -96,7 +96,7 @@ function FixtureEgresos() {
               { id: "cliente", label: "No, fue comida con cliente" },
               { id: "otro", label: "No, fue otra cosa" },
             ]}
-            onAnswer={(id) => pushDemoToast({ tone: "ok", text: `Clasificación demo (${id}) enviada al seguimiento del contador.` })}
+            onAnswer={(id) => pushDemoToast({ tone: "ok", text: `Clasificación de ejemplo (${id}) enviada al seguimiento del contador.` })}
           />
           <GlassPanel tone="strong">
             <p className="kw-title" style={{ fontSize: 16 }}>Aviso</p>
@@ -122,7 +122,7 @@ function MirrorEgresos() {
   const [rank, setRank] = useState<ReturnType<typeof rankParties>>([]);
   const [pendingAmount, setPendingAmount] = useState(0);
   const [pendingCount, setPendingCount] = useState(0);
-  const [sourceNote, setSourceNote] = useState("facturas de tu cuenta");
+  const [sourceNote, setSourceNote] = useState("facturas de su cuenta");
   const [loading, setLoading] = useState(true);
   const [err, setErr] = useState<string | null>(null);
   const [periodRows, setPeriodRows] = useState<CfdiRow[] | null>(null);
@@ -154,12 +154,12 @@ function MirrorEgresos() {
         setCount(0);
         setPendingAmountCount(0);
         setRank([]);
-        setErr("No se pudieron cargar las facturas recibidas de tu cuenta.");
+        setErr("No se pudieron cargar las facturas recibidas de su cuenta.");
       })
       .finally(() => setLoading(false));
   }, [active, bounds.start, bounds.end]);
 
-  const client = active?.client_name ?? "Tu cuenta";
+  const client = active?.client_name ?? "Su cuenta";
   const kpiNote = total > 0
     ? `${count} CFDI · gasto = subtotal · ${bounds.label} · ${sourceNote}`
     : `${count} CFDI · montos aún no publicados · ${sourceNote}`;
@@ -195,7 +195,7 @@ function MirrorEgresos() {
       {pendingAmountCount > 0 ? (
         <GlassPanel style={{ marginBottom: 16 }}>
           <p className="kw-small" style={{ margin: 0 }}>
-            {pendingAmountCount} factura{pendingAmountCount === 1 ? "" : "s"} reales de tu cuenta aparecen con «Detalle pendiente»
+            {pendingAmountCount} factura{pendingAmountCount === 1 ? "" : "s"} reales de su cuenta aparecen con «Detalle pendiente»
             (proveedor, folio y fecha sí; monto/método aún no publicados).
           </p>
         </GlassPanel>
@@ -209,10 +209,10 @@ function MirrorEgresos() {
         <GlassPanel>
           <p className="kw-title" style={{ fontSize: 16 }}>CFDI recibidas · gasto subtotal</p>
           <p className="kw-small" style={{ marginTop: 8 }}>
-            Facturas que te emitieron proveedores. El KPI usa la <strong>base gravable (subtotal)</strong>;
+            Facturas que le emitieron proveedores. El KPI usa la <strong>base gravable (subtotal)</strong>;
             el IVA acreditable se ve en el Resumen, no se mezcla aquí.
             Para que Kawiil emita a partir de un ticket → Facturación → Subir ticket.
-            Aquí consultas el archivo SatGo y puedes buscar o solicitar descarga por periodo.
+            Aquí consulta el archivo de comprobantes y puede buscar o solicitar descarga por periodo.
           </p>
           <p className="kw-small" style={{ marginTop: 8, color: "var(--muted-foreground, #64748b)" }}>
             {brutoAudienceHint(active?.origin)}

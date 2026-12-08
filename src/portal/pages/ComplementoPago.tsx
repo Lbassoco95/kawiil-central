@@ -129,7 +129,7 @@ export default function ComplementoPago() {
         <fieldset className="grid gap-3 rounded-xl border p-4">
           <legend className="px-1 font-semibold">Factura PPD pendiente</legend>
           {ppd.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No hay facturas PPD pendientes en tu cuenta. Emite una con método PPD primero.</p>
+            <p className="text-sm text-muted-foreground">No hay facturas PPD pendientes en su cuenta. Emita una con método PPD primero.</p>
           ) : (
             <div>
               <Label htmlFor="ppd">Factura</Label>
@@ -143,7 +143,7 @@ export default function ComplementoPago() {
                   if (f) setAmount(String(Math.max(0, Number(f.total) - Number(f.paid_amount ?? 0)).toFixed(2)));
                 }}
               >
-                <option value="">Elige una factura…</option>
+                <option value="">Elija una factura…</option>
                 {ppd.map((f) => (
                   <option key={f.id} value={f.id}>
                     {(f.nombre_receptor || f.rfc_receptor || "Cliente")} · {fmtMoney(f.total)} · {f.uuid.slice(0, 8)}…

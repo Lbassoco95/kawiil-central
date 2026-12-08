@@ -10,6 +10,7 @@ const ROOT = path.resolve(__dirname, "../../portal");
 const PROHIBIDOS = [
   /fixture/i, /wizard/i, /kawiil-central/i, /\bcentral\b/i, /savio/i, /facturapi/i,
   /cero inventado/i, /cablear/i, /\bAPI\b/, /\bRPC\b/, /espejo/i,
+  /\bdemo\b/i, /\b(tu|tus|te)\b(?= \p{L})/iu, /\b(Elige|Escribe|Emite|Revisa|Selecciona|Descarga)\b/,
 ];
 
 function archivos(dir: string): string[] {
