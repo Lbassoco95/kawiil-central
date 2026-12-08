@@ -17,6 +17,7 @@ export interface PortalClient {
   tickets_enabled: boolean;
   /** Módulos activos de esta persona en esta empresa. */
   modules?: string[];
+  is_demo?: boolean;
 }
 export interface PortalMe {
   is_portal_account: boolean;

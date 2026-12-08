@@ -28,6 +28,7 @@ import {
 import { publicCsdView } from "../_shared/portal/csd.ts";
 import { registerCsd } from "../_shared/portal/csdRegister.ts";
 import { moduleForOp } from "../_shared/portal/modules.ts";
+import { DEMO_BLOCK_MESSAGE, demoFence, demoSimulatedResult } from "../_shared/portal/demoFence.ts";
 import { suggestCategory } from "../_shared/portal/openclaw.ts";
 import { normalizeRfc } from "../_shared/portal/validate.ts";
 import { clientIp, GENERIC_ACCOUNT_MESSAGE, guardPublic, registerAccount, turnstileSiteverify, type PublicKind } from "../_shared/portal/publicAuth.ts";
@@ -1096,8 +1097,10 @@ const sesionActual: Handler = async (ctx) => {
   const { data, error } = await requireUser(ctx).rpc("portal_me");
   if (error) throw new ApiError(403, "sin_permiso", "No se pudo consultar la sesión.");
   // Módulos activos de la persona en cada empresa (C). La pantalla solo los usa para el menú.
-  const me = data as { clients?: Array<{ client_id: string; modules?: string[] }> } | null;
+  const me = data as { clients?: Array<{ client_id: string; modules?: string[]; is_demo?: boolean }> } | null;
   for (const c of me?.clients ?? []) {
+    const { data: emp } = await ctx.admin.from("portal_companies").select("is_demo").eq("id", c.client_id).maybeSingle();
+    c.is_demo = emp?.is_demo === true;
     const { data: mods } = await ctx.admin.rpc("portal_modules_of", { _user: ctx.userId, _client_id: c.client_id });
     c.modules = (mods as string[] | null) ?? [];
   }
@@ -1918,6 +1921,14 @@ Deno.serve(async (req) => {
       if (!((mods as string[] | null) ?? []).includes(modulo)) {
         return json({ error: "modulo_no_activo", message: "Este módulo no está activo para su cuenta." }, 403);
       }
+    }
+    // B: la empresa de demostración está cercada en el servidor.
+    const cidDemo = ctx.body.client_id;
+    if (typeof cidDemo === "string" && /^[0-9a-f-]{36}$/i.test(cidDemo)) {
+      const { data: emp } = await ctx.admin.from("portal_companies").select("is_demo").eq("id", cidDemo).maybeSingle();
+      const f = demoFence(rest.join("/"), emp?.is_demo === true);
+      if (f.action === "block") return json({ error: "empresa_demostracion", message: DEMO_BLOCK_MESSAGE }, 403);
+      if (f.action === "simulate") return json({ version: API_VERSION, data: demoSimulatedResult(rest.join("/")) });
     }
     return json({ version: API_VERSION, data: await handler(ctx) });
   } catch (err) {

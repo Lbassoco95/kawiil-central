@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { ChevronLeft, ChevronRight, LogOut, Menu, Moon, MoreHorizontal, Sun, X } from "lucide-react";
 import { usePortal } from "../lib/session";
-import { DEMO_FISCAL_MARK, isPortalDemoMode } from "../lib/demo";
 import { db } from "../lib/supabase";
 import { callApi } from "../lib/api";
 import { ALL_NAV, MORE_NAV, PRIMARY_NAV, navVisible } from "../lib/nav";
@@ -15,12 +14,11 @@ import DemoToastHost from "./DemoToast";
 import DemoModal from "./DemoModal";
 import HeaderChrome from "./HeaderChrome";
 
-const SIDE_KEY = "kawiil-os-demo-sidebar-collapsed";
+const SIDE_KEY = "kawiil-os-sidebar-collapsed";
 
 export default function Layout() {
   const { me, active, setActive, refresh } = usePortal();
   const navigate = useNavigate();
-  const demo = isPortalDemoMode() || isDesignPreview();
   const { theme, toggle } = useTheme();
   const [moreOpen, setMoreOpen] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -62,14 +60,15 @@ export default function Layout() {
       >
         Saltar al contenido
       </a>
-      {demo && (
-        <div className="kw-demo-banner" role="status">
-          Entorno de demostración · {DEMO_FISCAL_MARK}
+
+      {active?.is_demo && (
+        <div className="kw-notice" role="status">
+          Esta empresa es de ejemplo: los datos no son reales y no se emite ningún comprobante.
         </div>
       )}
 
       {(me?.module_notices ?? []).length > 0 && (
-        <div className="kw-demo-banner" role="status" style={{ background: "var(--kawiil-blue, #0000a1)", color: "#fff" }}>
+        <div className="kw-notice" role="status" style={{ background: "var(--kawiil-blue, #0000a1)", color: "#fff" }}>
           <strong>Qué cambió: </strong>
           {(me?.module_notices ?? []).map((n) => `${n.name} ya está disponible. ${n.description}`).join(" ")}{" "}
           <button className="underline" onClick={async () => { await callApi("sesion.avisos_vistos", {}); await refresh(); }}>Entendido</button>
@@ -87,7 +86,6 @@ export default function Layout() {
             >
               <Menu size={18} strokeWidth={1.75} />
             </button>
-            {demo && <span className="kw-caption kw-header__demo">DEMO</span>}
 
             <HeaderChrome
               companySwitcher={

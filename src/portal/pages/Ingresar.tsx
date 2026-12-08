@@ -5,7 +5,6 @@ import { GlassPanel, IconBadge, KwButton } from "../design/primitives";
 import { POSE_SRC } from "../design/assets";
 import BrandLogo from "../design/BrandLogo";
 import { useTheme } from "../design/ThemeProvider";
-import { DEMO_FISCAL_MARK, isPortalDemoMode } from "../lib/demo";
 import { db } from "../lib/supabase";
 import { usePortal } from "../lib/session";
 import { isDesignPreview } from "../lib/designPreview";
@@ -32,7 +31,6 @@ export default function Ingresar() {
   const { session } = usePortal();
   const navigate = useNavigate();
   const { theme, toggle } = useTheme();
-  const demo = isPortalDemoMode();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -54,11 +52,6 @@ export default function Ingresar() {
 
   return (
     <div className="kw-login">
-      {demo && (
-        <div className="kw-demo-banner" role="status">
-          Entorno de demostración · {DEMO_FISCAL_MARK}
-        </div>
-      )}
       <div className="kw-stage kw-login__stage">
         <div className="kw-login__card">
           <div className="flex justify-end">
