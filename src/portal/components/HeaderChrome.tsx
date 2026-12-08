@@ -78,7 +78,7 @@ export default function HeaderChrome({ companySwitcher }: Props) {
         <span className="kw-header__greet-part">
           {part.greeting} <span aria-hidden="true">{part.emoji}</span>
         </span>
-        <span className="kw-header__greet-hola">Hola! {userName}</span>
+        <span className="kw-header__greet-hola">¡Hola! {userName}</span>
       </div>
     </div>
   );

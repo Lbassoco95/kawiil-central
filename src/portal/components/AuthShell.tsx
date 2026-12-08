@@ -40,11 +40,11 @@ export default function AuthShell({ title, children }: { title: string; children
             </div>
             <div className="space-y-4">
               <p className="text-xs font-medium uppercase tracking-[0.18em] text-white/70">Portal del cliente</p>
-              <h2 className="max-w-md text-3xl font-bold leading-tight tracking-tight">
+              <h2 className="max-w-md text-3xl font-bold text-white leading-tight tracking-tight">
                 Todo lo que Kawiil trabaja por usted, en un solo lugar.
               </h2>
               <p className="max-w-md text-sm text-white/80">
-                Resumen, facturación, documentos y alertas de su cuenta. En esta fase solo consultas: no cargas XML ni consultas el SAT desde aquí.
+                Resumen, facturación, documentos y alertas de su cuenta. Aquí solo consulta lo que su equipo de Kawiil ya publicó.
               </p>
             </div>
             <p className="text-[11px] text-white/60">© {new Date().getFullYear()} Kawiil · Portal del cliente</p>
