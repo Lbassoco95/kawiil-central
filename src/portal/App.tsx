@@ -6,6 +6,7 @@ import { ThemeProvider } from "./design/ThemeProvider";
 import { isDesignPreview } from "./lib/designPreview";
 import Layout from "./components/Layout";
 import Ingresar from "./pages/Ingresar";
+import Alta from "./pages/Alta";
 import Recuperar from "./pages/Recuperar";
 import Reenviar from "./pages/Reenviar";
 import Restablecer from "./pages/Restablecer";
@@ -85,6 +86,7 @@ function AppRoutes() {
     <Routes>
       <Route path="/ingresar" element={<Ingresar />} />
       <Route path="/registro" element={<Navigate to="/ingresar" replace />} />
+      <Route path="/alta" element={<Alta />} />
       <Route path="/recuperar" element={<Recuperar />} />
       <Route path="/reenviar" element={<Reenviar />} />
       <Route path="/restablecer" element={<Restablecer />} />
