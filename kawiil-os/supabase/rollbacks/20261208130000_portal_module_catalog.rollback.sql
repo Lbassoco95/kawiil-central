@@ -1,0 +1,13 @@
+DROP FUNCTION IF EXISTS public.portal_mark_module_notices_seen();
+DROP FUNCTION IF EXISTS public.portal_my_module_notices();
+DROP FUNCTION IF EXISTS public.portal_set_user_module(uuid, uuid, text, boolean);
+DROP FUNCTION IF EXISTS public.portal_staff_set_company_module(uuid, text, boolean, text);
+DROP FUNCTION IF EXISTS public.portal_my_modules(uuid);
+DROP FUNCTION IF EXISTS public.portal_modules_of(uuid, uuid);
+DROP TABLE IF EXISTS public.portal_module_notices;
+DROP TRIGGER IF EXISTS portal_module_log_no_change ON public.portal_module_log;
+DROP TABLE IF EXISTS public.portal_module_log;
+DROP FUNCTION IF EXISTS public.portal_module_log_append_only();
+DROP TABLE IF EXISTS public.portal_membership_modules;
+DROP TABLE IF EXISTS public.portal_company_modules;
+DROP TABLE IF EXISTS public.portal_modules;

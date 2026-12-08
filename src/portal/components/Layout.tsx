@@ -4,7 +4,8 @@ import { ChevronLeft, ChevronRight, LogOut, Menu, Moon, MoreHorizontal, Sun, X }
 import { usePortal } from "../lib/session";
 import { DEMO_FISCAL_MARK, isPortalDemoMode } from "../lib/demo";
 import { db } from "../lib/supabase";
-import { ALL_NAV, MORE_NAV, PRIMARY_NAV } from "../lib/nav";
+import { callApi } from "../lib/api";
+import { ALL_NAV, MORE_NAV, PRIMARY_NAV, navVisible } from "../lib/nav";
 import BrandLogo from "../design/BrandLogo";
 import { GlassPanel, IconBadge, KawiilitoDock, SourceChip } from "../design/primitives";
 import { useTheme } from "../design/ThemeProvider";
@@ -17,7 +18,7 @@ import HeaderChrome from "./HeaderChrome";
 const SIDE_KEY = "kawiil-os-demo-sidebar-collapsed";
 
 export default function Layout() {
-  const { me, active, setActive } = usePortal();
+  const { me, active, setActive, refresh } = usePortal();
   const navigate = useNavigate();
   const demo = isPortalDemoMode() || isDesignPreview();
   const { theme, toggle } = useTheme();
@@ -46,9 +47,11 @@ export default function Layout() {
   const designHidden = new Set(["/documentos", "/alertas", "/cuenta"]);
   const resolveNav = (n: (typeof ALL_NAV)[number]) =>
     isDesignPreview() && n.to === "/facturas" ? { ...n, to: "/facturacion" } : n;
-  const navItems = ALL_NAV.filter((n) => !(isDesignPreview() && designHidden.has(n.to))).map(resolveNav);
+  // Un módulo no activado no aparece en el menú (la regla real la aplica el servidor).
+  const visible = (n: (typeof ALL_NAV)[number]) => isDesignPreview() || navVisible(n, active?.modules);
+  const navItems = ALL_NAV.filter((n) => visible(n) && !(isDesignPreview() && designHidden.has(n.to))).map(resolveNav);
   const moreItems = [...PRIMARY_NAV.slice(4), ...MORE_NAV]
-    .filter((n) => !(isDesignPreview() && designHidden.has(n.to)))
+    .filter((n) => visible(n) && !(isDesignPreview() && designHidden.has(n.to)))
     .map(resolveNav);
 
   return (
@@ -62,6 +65,14 @@ export default function Layout() {
       {demo && (
         <div className="kw-demo-banner" role="status">
           Entorno de demostración · {DEMO_FISCAL_MARK}
+        </div>
+      )}
+
+      {(me?.module_notices ?? []).length > 0 && (
+        <div className="kw-demo-banner" role="status" style={{ background: "var(--kawiil-blue, #0000a1)", color: "#fff" }}>
+          <strong>Qué cambió: </strong>
+          {(me?.module_notices ?? []).map((n) => `${n.name} ya está disponible. ${n.description}`).join(" ")}{" "}
+          <button className="underline" onClick={async () => { await callApi("sesion.avisos_vistos", {}); await refresh(); }}>Entendido</button>
         </div>
       )}
 
@@ -186,7 +197,7 @@ export default function Layout() {
 
       <nav className="kw-bottomnav" aria-label="Secciones">
         <ul>
-          {PRIMARY_NAV.slice(0, 4).map(({ to, short, label, Icon }) => (
+          {PRIMARY_NAV.slice(0, 4).filter(visible).map(({ to, short, label, Icon }) => (
             <li key={to}>
               <NavLink to={href(to)} end={to === "/"}>
                 {({ isActive }) => (

@@ -15,6 +15,8 @@ export interface PortalClient {
   emission_enabled: boolean;
   origin: "kawiil" | "basico";
   tickets_enabled: boolean;
+  /** Módulos activos de esta persona en esta empresa. */
+  modules?: string[];
 }
 export interface PortalMe {
   is_portal_account: boolean;
@@ -25,6 +27,7 @@ export interface PortalMe {
   tier?: "premier" | "basico" | null;
   clients?: PortalClient[];
   pending_legal?: { kind: string; version: string; title: string }[];
+  module_notices?: { id: string; client_id: string; module_key: string; name: string; description: string }[];
 }
 
 interface Ctx {

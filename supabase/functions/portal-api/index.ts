@@ -27,6 +27,7 @@ import {
 } from "../_shared/portal/emission/index.ts";
 import { publicCsdView } from "../_shared/portal/csd.ts";
 import { registerCsd } from "../_shared/portal/csdRegister.ts";
+import { moduleForOp } from "../_shared/portal/modules.ts";
 import { suggestCategory } from "../_shared/portal/openclaw.ts";
 import { normalizeRfc } from "../_shared/portal/validate.ts";
 import { clientIp, GENERIC_ACCOUNT_MESSAGE, guardPublic, registerAccount, turnstileSiteverify, type PublicKind } from "../_shared/portal/publicAuth.ts";
@@ -1089,7 +1090,20 @@ const avisar: Handler = async (ctx) => {
 const sesionActual: Handler = async (ctx) => {
   const { data, error } = await requireUser(ctx).rpc("portal_me");
   if (error) throw new ApiError(403, "sin_permiso", "No se pudo consultar la sesión.");
-  return data;
+  // Módulos activos de la persona en cada empresa (C). La pantalla solo los usa para el menú.
+  const me = data as { clients?: Array<{ client_id: string; modules?: string[] }> } | null;
+  for (const c of me?.clients ?? []) {
+    const { data: mods } = await ctx.admin.rpc("portal_modules_of", { _user: ctx.userId, _client_id: c.client_id });
+    c.modules = (mods as string[] | null) ?? [];
+  }
+  const { data: notices } = await requireUser(ctx).rpc("portal_my_module_notices");
+  return { ...(data as object), module_notices: notices ?? [] };
+};
+
+const avisosVistos: Handler = async (ctx) => {
+  const { error } = await requireUser(ctx).rpc("portal_mark_module_notices_seen");
+  if (error) throw new ApiError(403, "sin_permiso", "No se pudo registrar.");
+  return { ok: true };
 };
 
 const registrarAcceso: Handler = async (ctx) => {
@@ -1791,6 +1805,7 @@ const ROUTES: Record<string, Handler> = {
   "mercado.tipo_cambio": tipoCambioMercado,
   "sesion.actual": sesionActual,
   "sesion.registrar_acceso": registrarAcceso,
+  "sesion.avisos_vistos": avisosVistos,
   "legal.actual": legalActual,
   "legal.aceptar": aceptarLegal,
   "cuenta.activar_basico": async (ctx) => {
@@ -1887,6 +1902,18 @@ Deno.serve(async (req) => {
     const handler = ROUTES[rest.join("/")];
     if (!handler) return json({ error: "operacion_desconocida" }, 404);
     if (!PUBLIC_OPS.has(rest.join("/")) && !ctx.userId) return json({ error: "no_autorizado", message: "Inicie sesión." }, 401);
+    // C: un módulo no activado no responde (se valida en el servidor, no en la pantalla).
+    const modulo = moduleForOp(rest.join("/"));
+    if (modulo && ctx.isPortal) {
+      const cid = ctx.body.client_id;
+      if (typeof cid !== "string" || !/^[0-9a-f-]{36}$/i.test(cid)) {
+        return json({ error: "falta_empresa", message: "Indique la empresa." }, 400);
+      }
+      const { data: mods } = await ctx.admin.rpc("portal_modules_of", { _user: ctx.userId, _client_id: cid });
+      if (!((mods as string[] | null) ?? []).includes(modulo)) {
+        return json({ error: "modulo_no_activo", message: "Este módulo no está activo para su cuenta." }, 403);
+      }
+    }
     return json({ version: API_VERSION, data: await handler(ctx) });
   } catch (err) {
     if (err instanceof ApiError) return json({ error: err.code, message: err.message, details: err.details }, err.status);
