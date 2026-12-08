@@ -8,7 +8,7 @@ export default function Facturacion() {
     <>
       <PageHead
         title="Facturación"
-        subtitle="Emite con Facturapi o sube un ticket para que emitamos tu factura"
+        subtitle="Emita sus facturas o suba un ticket para que las emitamos por usted"
       />
       <GlassPanel style={{ marginBottom: 16 }}>
         <p className="kw-small" style={{ margin: 0 }}>
@@ -16,16 +16,16 @@ export default function Facturacion() {
           <Link className="underline" to="/diseno/ingresos">Ingresos</Link>
           {" "}y{" "}
           <Link className="underline" to="/diseno/egresos">Egresos</Link>
-          . Aquí solo emitir (wizard) o subir ticket — nunca crear facturas desde Ingresos.
+          . Aquí solo puede emitir una factura o subir un ticket.
         </p>
       </GlassPanel>
 
-      <p className="mb-3 text-sm font-medium">¿Qué quieres hacer?</p>
+      <p className="mb-3 text-sm font-medium">¿Qué desea hacer?</p>
       <div className="grid gap-4 md:grid-cols-2">
         <Link to="/diseno/facturas/emitir" className="block rounded-2xl border bg-card p-6 transition hover:border-[var(--kawiil-blue)]">
           <FilePlus2 className="mb-3" style={{ color: "var(--kawiil-blue)" }} />
           <h2 className="text-lg font-semibold">Emitir factura</h2>
-          <p className="mt-2 text-sm text-muted-foreground">Wizard: ingreso, complemento de pago o nota de crédito.</p>
+          <p className="mt-2 text-sm text-muted-foreground">Factura de ingreso, paso a paso.</p>
           <span className="kw-btn kw-btn--primary mt-4 inline-flex">Empezar</span>
         </Link>
         <Link to="/diseno/facturas/ticket" className="block rounded-2xl border bg-card p-6 transition hover:border-[var(--kawiil-blue)]">

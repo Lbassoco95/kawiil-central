@@ -94,7 +94,7 @@ function FixtureResumen() {
           tone="ingreso"
           spark={[412, 465, 438, 520, 498, 571]}
           source="sat"
-          note="26 CFDI · subtotal · fixture demo"
+          note="26 CFDI · subtotal · datos de ejemplo"
           onExplain={() => setWhy(true)}
         />
         <KpiTile
@@ -104,7 +104,7 @@ function FixtureResumen() {
           tone="egreso"
           spark={[298, 331, 352, 361, 405, 389]}
           source="sat"
-          note="41 CFDI · subtotal · fixture demo"
+          note="41 CFDI · subtotal · datos de ejemplo"
           onExplain={() => setWhy(true)}
         />
         <KpiTile
@@ -121,7 +121,7 @@ function FixtureResumen() {
           value={29120}
           tone="impuesto"
           source="sat"
-          note="Trasladado − acreditable · fixture"
+          note="Trasladado − acreditable · ejemplo"
         />
       </div>
 

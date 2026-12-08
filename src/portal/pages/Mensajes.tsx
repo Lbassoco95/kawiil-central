@@ -24,7 +24,7 @@ export default function Mensajes() {
               },
             ]}
           >
-            Escribe cuando tengas una duda contable o legal. Para emitir con Facturapi o subir un ticket para que emitamos tu factura, ve a Facturación. Los CFDI del SAT están en Ingresos y Egresos. No hay asistente de IA.
+            Escriba cuando tenga una duda contable o legal. Para emitir una factura o subir un ticket, vaya a Facturación. Sus facturas del SAT están en Ingresos y Egresos.
           </KawiilitoGuide>
           <GlassPanel>
             <h3 className="kw-title">Quién te atiende</h3>

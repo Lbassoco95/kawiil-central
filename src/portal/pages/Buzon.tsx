@@ -29,7 +29,7 @@ export default function Buzon() {
               setOriginal({
                 title: "Requerimiento de información sobre ingresos de 2025",
                 folio: "REQ-2026-0045671",
-                body: "Texto de ejemplo del mensaje original del SAT (demo). En producción se abre el PDF/HTML publicado desde central.",
+                body: "Texto de ejemplo del mensaje original del SAT (demo). Aquí se abre el documento original que el equipo publica.",
               });
               pushDemoToast({ tone: "info", text: "Mensaje original abierto (demo)." });
             }}

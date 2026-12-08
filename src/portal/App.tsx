@@ -54,7 +54,7 @@ function Gate({ children }: { children: ReactNode }) {
     return (
       <div className="kw-stage mx-auto max-w-md p-6">
         <h1 className="kw-page-title" style={{ fontSize: 28 }}>Esta cuenta es del equipo de Kawiil</h1>
-        <p className="kw-small mt-2">Las cuentas del equipo trabajan en Kawiil central, no en el portal del cliente.</p>
+        <p className="kw-small mt-2">Las cuentas del equipo de Kawiil no entran a este portal.</p>
         <button className="kw-btn kw-btn--text mt-4" onClick={() => db.auth.signOut()}>Cerrar sesión</button>
       </div>
     );

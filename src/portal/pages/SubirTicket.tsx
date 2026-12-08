@@ -90,7 +90,7 @@ export default function SubirTicket() {
           <GlassPanel>
             <h3 className="kw-title" style={{ fontSize: 16 }}>Qué pasa después</h3>
             <p className="kw-small" style={{ margin: "6px 0 0" }}>
-              El equipo de Kawiil revisa el ticket y emite tu factura. Para emitir tú mismo con Facturapi (ingreso, complemento o nota de crédito), vuelve al hub y elige «Emitir factura».
+              El equipo de Kawiil revisa su ticket y emite su factura. Para emitirla usted mismo, vuelva a Facturación y elija «Emitir factura».
             </p>
           </GlassPanel>
         </div>

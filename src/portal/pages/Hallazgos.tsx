@@ -6,26 +6,19 @@ export default function Hallazgos() {
     <>
       <PageHead
         title="Seguimientos de Kawiil"
-        subtitle="Tu información y los seguimientos que el equipo anota en kawiil-central"
+        subtitle="Su información y los seguimientos que anota el equipo de Kawiil"
       />
       <div className="kw-grid kw-main-cols">
         <InsightList
           items={INSIGHTS}
           title="Seguimientos de Kawiil"
           subtitle="No es un feed genérico: cada hallazgo está ligado a una acción del equipo."
-          footer="Solo lectura en el portal. Se actualiza cuando el equipo publica o avanza un seguimiento en central. No hay chat con inteligencia artificial."
+          footer="Solo lectura. Se actualiza cuando el equipo de Kawiil publica o avanza un seguimiento."
         />
         <div className="kw-grid">
-          <KawiilitoGuide pose="datos" title="Esto viene del seguimiento en central">
-            En kawiil-central el equipo anota hallazgos y próximos pasos. Aquí ves el resultado para tu empresa.
+          <KawiilitoGuide pose="datos" title="Esto viene del seguimiento de su equipo">
+            El equipo de Kawiil anota hallazgos y próximos pasos. Aquí ve el resultado para su empresa.
           </KawiilitoGuide>
-          <GlassPanel tone="strong">
-            <h3 className="kw-title">Qué falta cablear</h3>
-            <p className="kw-small" style={{ margin: "6px 0 0" }}>
-              Publicación automática central → OS (API/RPC). Mientras tanto: datos de ejemplo en el portal y pestaña
-              «Seguimientos» en Portal de clientes (central) para anotar demos locales.
-            </p>
-          </GlassPanel>
           <GlassPanel>
             <h3 className="kw-title">Estados financieros</h3>
             <p className="kw-small" style={{ margin: "6px 0 0" }}>

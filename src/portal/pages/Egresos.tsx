@@ -38,7 +38,7 @@ function FixtureEgresos() {
     <>
       <PageHead
         title="Egresos"
-        subtitle={`${label} · CFDI recibidos vigentes · fixture demo`}
+        subtitle={`${label} · CFDI recibidos vigentes · datos de ejemplo`}
         actions={
           <PeriodSwitch
             value={period}
@@ -101,7 +101,7 @@ function FixtureEgresos() {
           <GlassPanel tone="strong">
             <p className="kw-title" style={{ fontSize: 16 }}>Aviso</p>
             <p className="kw-small" style={{ margin: "6px 0 0" }}>
-              15 facturas siguen sin clasificar. No mostramos cobranza ni saldos de Savio en esta aplicación.
+              15 facturas siguen sin clasificar.
             </p>
           </GlassPanel>
         </div>
