@@ -49,7 +49,7 @@ export async function procesarAlta(deps: AltaDeps, i: AltaInput): Promise<AltaRe
     return { status: 503, body: { error: "alta_cerrada", message: "El alta todavía no está abierta. Escriba a Kawiil." } };
   }
   const g = await guardPublic(deps.guard, { kind: "registro", captchaToken: i.captcha_token, ip: deps.ip, email: i.email });
-  if (!g.ok) return { status: g.status, body: { error: g.code, message: g.message } };
+  if (g.ok === false) return { status: g.status, body: { error: g.code, message: g.message } };
   if (i.accepted !== true) {
     return { status: 400, body: { error: "falta_aceptacion", message: "Debe aceptar el aviso de privacidad y los términos." } };
   }
