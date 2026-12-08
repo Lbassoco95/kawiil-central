@@ -10,6 +10,7 @@
  */
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
 import { decryptFielSecret } from "../_shared/moffinFielCrypto.ts";
+import { logCertReadRequested, logCertReadOutcome, type CertReadEntry } from "../_shared/satCertAccessLog.ts";
 import { base64FileToBytes } from "../_shared/satgoFielJwe.ts";
 import {
   fetchSatgoBuzonWithFielJwe,
@@ -577,12 +578,11 @@ Deno.serve(async (req) => {
   }
 
   const { data: fielRow } = await admin
-    .from("client_sat_certificates")
+    .from("satgo_client_fiel")
     .select(
       "cert_ciphertext, satgo_key_jwe, satgo_password_jwe, cert_subject_rfc",
     )
     .eq("client_id", project.client_id)
-    .eq("cert_type", "fiel")
     .maybeSingle();
 
   let rfcRaw = normalizeRfc(
@@ -754,9 +754,21 @@ Deno.serve(async (req) => {
       );
     }
 
+    const logEntryA: CertReadEntry = {
+      functionName: "satgo-query",
+      clientId: project.client_id,
+      organizationId: project.organization_id,
+      credentialKind: "fiel",
+      purpose: `consulta_sat:${consultType}`,
+      trigger: cronOk ? "cron" : "staff",
+      actorUserId: userId,
+    };
+    const ticketA = await logCertReadRequested(admin, logEntryA);
+    if (!ticketA.ok) return json({ error: "access_log_unavailable", message: "No se pudo registrar el uso de la credencial; no se realizó la consulta." }, 503);
     let certBytes: Uint8Array;
     try {
       const certB64 = await decryptFielSecret(fielRow!.cert_ciphertext, fielSecret);
+      await logCertReadOutcome(admin, logEntryA, ticketA, "completed");
       certBytes = base64FileToBytes(certB64);
     } catch (e) {
       return json(
@@ -1063,8 +1075,20 @@ Deno.serve(async (req) => {
 
   if (authMode === "fiel_jwe") {
     let certB64: string;
+    const logEntryB: CertReadEntry = {
+      functionName: "satgo-query",
+      clientId: project.client_id,
+      organizationId: project.organization_id,
+      credentialKind: "fiel",
+      purpose: `consulta_sat_pdf:${consultType}`,
+      trigger: cronOk ? "cron" : "staff",
+      actorUserId: userId,
+    };
+    const ticketB = await logCertReadRequested(admin, logEntryB);
+    if (!ticketB.ok) return json({ error: "access_log_unavailable", message: "No se pudo registrar el uso de la credencial; no se realizó la consulta." }, 503);
     try {
       certB64 = await decryptFielSecret(fielRow!.cert_ciphertext, fielSecret);
+      await logCertReadOutcome(admin, logEntryB, ticketB, "completed");
     } catch (e) {
       return json(
         {

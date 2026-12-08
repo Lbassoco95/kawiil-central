@@ -3,6 +3,7 @@ import {
   decryptFielSecret,
   formatFielMaterial,
 } from "../_shared/moffinFielCrypto.ts";
+import { logCertReadRequested, logCertReadOutcome, type CertReadEntry } from "../_shared/satCertAccessLog.ts";
 import { mergeMoffinQueryPayloadExtras } from "../_shared/moffinQueryPayloadExtras.ts";
 import {
   getMoffinApiFlavor,
@@ -990,9 +991,26 @@ Deno.serve(async (req) => {
         { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } },
       );
     }
+    const logCiec1: CertReadEntry = {
+      functionName: "moffin-query",
+      clientId: project.client_id,
+      organizationId: orgId,
+      credentialKind: "ciec",
+      purpose: "consulta_sat_ciec",
+      trigger: "staff",
+      actorUserId: user.id,
+    };
+    const t_logCiec1 = await logCertReadRequested(admin, logCiec1);
+    if (!t_logCiec1.ok) {
+      return new Response(
+        JSON.stringify({ error: "access_log_unavailable", message: "No se pudo registrar el uso de la credencial; no se realizó la consulta." }),
+        { status: 503, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+      );
+    }
     let ciecPlain: string;
     try {
       ciecPlain = await decryptFielSecret(ciecRow.ciec_ciphertext, ciecSecret);
+      await logCertReadOutcome(admin, logCiec1, t_logCiec1, "completed");
     } catch (e) {
       const msg = e instanceof Error ? e.message : String(e);
       return new Response(
@@ -1180,9 +1198,26 @@ Deno.serve(async (req) => {
         { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } },
       );
     }
+    const logCiec2: CertReadEntry = {
+      functionName: "moffin-query",
+      clientId: project.client_id,
+      organizationId: orgId,
+      credentialKind: "ciec",
+      purpose: "actualizar_perfil_sat",
+      trigger: "staff",
+      actorUserId: user.id,
+    };
+    const t_logCiec2 = await logCertReadRequested(admin, logCiec2);
+    if (!t_logCiec2.ok) {
+      return new Response(
+        JSON.stringify({ error: "access_log_unavailable", message: "No se pudo registrar el uso de la credencial; no se realizó la consulta." }),
+        { status: 503, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+      );
+    }
     let ciecPlain: string;
     try {
       ciecPlain = await decryptFielSecret(ciecRow.ciec_ciphertext, ciecSecret);
+      await logCertReadOutcome(admin, logCiec2, t_logCiec2, "completed");
     } catch (e) {
       const msg = e instanceof Error ? e.message : String(e);
       return new Response(
@@ -1528,11 +1563,28 @@ Deno.serve(async (req) => {
       );
     }
 
+    const logFiel: CertReadEntry = {
+      functionName: "moffin-query",
+      clientId: project.client_id,
+      organizationId: orgId,
+      credentialKind: "fiel",
+      purpose: "consulta_sat_fiel",
+      trigger: "staff",
+      actorUserId: user.id,
+    };
+    const t_logFiel = await logCertReadRequested(admin, logFiel);
+    if (!t_logFiel.ok) {
+      return new Response(
+        JSON.stringify({ error: "access_log_unavailable", message: "No se pudo registrar el uso de la credencial; no se realizó la consulta." }),
+        { status: 503, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+      );
+    }
     let certB64: string;
     let keyB64: string;
     try {
       certB64 = await decryptFielSecret(fielRow.cert_ciphertext, fielSecret);
       keyB64 = await decryptFielSecret(fielRow.key_ciphertext, fielSecret);
+      await logCertReadOutcome(admin, logFiel, t_logFiel, "completed");
     } catch (e) {
       const msg = e instanceof Error ? e.message : String(e);
       return new Response(

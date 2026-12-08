@@ -108,9 +108,9 @@ export default function Cuenta() {
       {isAdmin && (
         <section className="mb-4 rounded-xl border bg-card p-4" aria-labelledby="csd-t">
           <h2 id="csd-t" className="text-lg">Certificado de sello digital (CSD)</h2>
-          <Notice tone="info" title="No disponible en esta fase">
-            En esta fase solo consultas la información de tu cuenta. No se carga CSD, e.firma ni CIEC en el portal.
-            La emisión y el sellado las maneja el equipo de Kawiil.
+          <Notice tone="info" title="Certificado recibido por Kawiil">
+            Su certificado de sello lo recibe y resguarda Kawiil por un canal seguro. Nunca se pide ni se carga en esta aplicación.
+            Usted solicita sus facturas aquí y Kawiil las sella.
           </Notice>
         </section>
       )}

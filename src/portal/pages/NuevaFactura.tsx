@@ -45,7 +45,7 @@ export default function NuevaFactura() {
     validacion: { ok: true, errores: [], totales: { subtotal: 5000, iva: 800, total: 5800 } },
     expediente: { complete: true, origin: "facturapi", checks: [
       { key: "perfil_fiscal", ok: true, label: "Datos fiscales", detail: "Listo" },
-      { key: "facturapi", ok: true, label: "Facturapi", detail: "Vista diseño" },
+      { key: "facturapi", ok: true, label: "Emisión", detail: "Vista de ejemplo" },
       { key: "emision", ok: true, label: "Emisión", detail: "Activa (diseño)" },
     ] },
     emision_habilitada: true,
@@ -154,7 +154,7 @@ export default function NuevaFactura() {
 
   const emit = async () => {
     if (design) {
-      setMsg({ tone: "warn", text: "Vista diseño: no se emite a Facturapi." });
+      setMsg({ tone: "warn", text: "Vista de ejemplo: la factura no se emite." });
       return;
     }
     if (!active) return;
@@ -182,7 +182,7 @@ export default function NuevaFactura() {
     <>
       <PageTitle
         title="Crear factura de ingreso"
-        subtitle="Campos Facturapi con etiquetas simples · catálogo SAT sugerido · plantillas frecuentes."
+        subtitle="Campos con etiquetas simples · catálogo del SAT sugerido · plantillas frecuentes."
         actions={<Link className="text-sm underline" to="/facturas">Volver a Facturación</Link>}
       />
 

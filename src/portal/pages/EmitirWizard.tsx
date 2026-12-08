@@ -279,7 +279,7 @@ export default function EmitirWizard() {
 
   const emit = async () => {
     if (design) {
-      setMsg({ tone: "warn", text: "Vista diseño: no se envía a Facturapi." });
+      setMsg({ tone: "warn", text: "Vista de ejemplo: la factura no se envía." });
       return;
     }
     if (!active) return;
@@ -367,7 +367,7 @@ export default function EmitirWizard() {
     <>
       <PageTitle
         title={TIPO_META[tipo].title}
-        subtitle="Wizard Facturapi · puedes reutilizar datos y cambiarlos al emitir"
+        subtitle="Puede reutilizar datos y cambiarlos al emitir"
         actions={<Link className="text-sm underline" to={back}>Volver a Facturación</Link>}
       />
       <StepDots step={step} total={totalSteps} labels={stepLabels} />

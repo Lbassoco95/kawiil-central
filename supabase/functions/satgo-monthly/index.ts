@@ -5,6 +5,7 @@
  */
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
 import { decryptFielSecret } from "../_shared/moffinFielCrypto.ts";
+import { logCertReadRequested, logCertReadOutcome, type CertReadEntry } from "../_shared/satCertAccessLog.ts";
 import { base64FileToBytes } from "../_shared/satgoFielJwe.ts";
 import { fetchSatgoPdfWithFielJwe } from "../_shared/satgoFielClient.ts";
 
@@ -174,11 +175,10 @@ Deno.serve(async (req) => {
   const seen = new Set<string>();
 
   const { data: fielRows } = await admin
-    .from("client_sat_certificates")
+    .from("satgo_client_fiel")
     .select(
-      "organization_id, client_id, cert_ciphertext, satgo_key_jwe, satgo_password_jwe, clients(rfc)",
+      "organization_id, client_id, cert_ciphertext, satgo_key_jwe, satgo_password_jwe, client_rfc",
     )
-    .eq("cert_type", "fiel")
     .not("satgo_key_jwe", "is", null)
     .not("satgo_password_jwe", "is", null);
 
@@ -188,9 +188,9 @@ Deno.serve(async (req) => {
     cert_ciphertext: string;
     satgo_key_jwe: string;
     satgo_password_jwe: string;
-    clients: { rfc: string | null } | null;
+    client_rfc: string | null;
   }>) {
-    const rfc = row.clients?.rfc?.trim().toUpperCase().replace(/\s/g, "") ?? "";
+    const rfc = row.client_rfc?.trim().toUpperCase().replace(/\s/g, "") ?? "";
     if (!rfc || seen.has(row.client_id)) continue;
     seen.add(row.client_id);
     jobs.push({
@@ -278,8 +278,22 @@ Deno.serve(async (req) => {
           results.push({ clientId: row.client_id, status: "error", message: "fiel_not_configured" });
           continue;
         }
+        const logEntry: CertReadEntry = {
+          functionName: "satgo-monthly",
+          clientId: row.client_id,
+          organizationId: row.organization_id,
+          credentialKind: "fiel",
+          purpose: "consulta_mensual_sat",
+          trigger: "cron",
+        };
+        const ticket = await logCertReadRequested(admin, logEntry);
+        if (!ticket.ok) {
+          results.push({ clientId: row.client_id, status: "error", message: "access_log_unavailable" });
+          continue;
+        }
         try {
           const certB64 = await decryptFielSecret(row.cert_ciphertext!, fielSecret);
+          await logCertReadOutcome(admin, logEntry, ticket, "completed");
           pdfRes = await fetchSatgoPdfWithFielJwe({
             bearer,
             rfc: row.rfc,
@@ -292,6 +306,7 @@ Deno.serve(async (req) => {
             pdfRes = { ok: false, message: pdfRes.message, status: pdfRes.httpStatus };
           }
         } catch (e) {
+          await logCertReadOutcome(admin, logEntry, ticket, "failed", "fetch_or_decrypt_failed");
           pdfRes = {
             ok: false,
             message: e instanceof Error ? e.message : String(e),

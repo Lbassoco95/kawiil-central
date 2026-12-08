@@ -98,8 +98,8 @@ export default function FacturaDetalle() {
     pushDemoToast({
       tone: "ok",
       text: kind === "descuento"
-        ? "Acción registrada: aplicar como descuento. Tu contador la verá en central."
-        : "Acción registrada para el documento asociado. Tu contador la verá en central.",
+        ? "Acción registrada: aplicar como descuento. Su contador la verá."
+        : "Acción registrada para el documento asociado. Su contador la verá.",
     });
   }
 

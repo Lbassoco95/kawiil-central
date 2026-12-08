@@ -15,12 +15,11 @@ export default function Pendiente() {
   return (
     <AuthShell title="Su cuenta está pendiente">
       <Notice tone="wait" title="Pendiente de vinculación">
-        Si ya es cliente de Kawiil, su equipo vinculará esta cuenta ({me?.email}) con su empresa desde central
-        y publicará la representación al portal. Mientras tanto no verá datos del servicio.
+        Si ya es cliente de Kawiil, el equipo de Kawiil validará su solicitud y vinculará esta cuenta ({me?.email}) con su empresa.
+        Mientras tanto no verá datos ni módulos.
       </Notice>
-      <Notice tone="info" title="Sin alta automática en esta fase">
-        En la fase actual Kawiil OS solo muestra lo que central ya publicó. No hay registro de empresa ni carga
-        de facturas por el cliente. Esa alta automática queda para una fase posterior.
+      <Notice tone="info" title="Acceso solo con alta validada">
+        Kawiil OS solo muestra lo que su empresa tiene contratado y activado. Si aún no tiene cuenta, pida a Kawiil su enlace de alta.
       </Notice>
       <button className="mt-4 w-full text-sm underline" onClick={() => db.auth.signOut()}>Cerrar sesión</button>
     </AuthShell>

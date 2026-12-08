@@ -15,7 +15,7 @@ const COPY: Record<Source, { title: string; body: string }> = {
   },
   estados: {
     title: "Estados financieros",
-    body: "Disponible desde enero 2027. Hasta entonces el chip aparece como pendiente, nunca como cero inventado.",
+    body: "Disponible desde enero 2027. Hasta entonces el chip aparece como pendiente, nunca como una cifra en cero.",
   },
   manual: {
     title: "Captura manual",
@@ -23,10 +23,10 @@ const COPY: Record<Source, { title: string; body: string }> = {
   },
   pendiente: {
     title: "Pendiente",
-    body: "Aún no hay cifra lista para mostrar. Preferimos dejar el bloque vacío a inventar números.",
+    body: "Aún no hay cifra lista para mostrar. Preferimos dejar el bloque vacío antes que mostrar una cifra dudosa.",
   },
   savio: {
-    title: "Savio",
+    title: "Cobranza",
     body: "Cobranza interna de Kawiil. No se muestra en el portal del cliente.",
   },
 };
@@ -52,11 +52,8 @@ export default function Origen() {
                 </li>
               ))}
             </ul>
-            <p className="kw-small" style={{ marginTop: 16 }}>
-              La cobranza de Savio no aparece en Kawiil OS: es uso interno de Kawiil.
-            </p>
           </GlassPanel>
-          <LineagePanel title="Ejemplo: ingresos de septiembre" subtitle="Datos de ejemplo (fixture demo)" steps={INCOME_LINEAGE} />
+          <LineagePanel title="Ejemplo: ingresos de septiembre" subtitle="Datos de ejemplo (ejemplo)" steps={INCOME_LINEAGE} />
         </div>
         <KawiilitoGuide
           pose="duda"

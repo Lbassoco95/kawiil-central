@@ -22,8 +22,8 @@ export default function Facturas() {
         title="Facturación"
         subtitle={
           active
-            ? `${active.client_name} · Emite con Facturapi o sube un ticket para que emitamos tu factura. Los CFDI del SAT viven solo en Ingresos y Egresos.`
-            : "Emite con Facturapi o sube un ticket para que emitamos tu factura. Los CFDI del SAT viven solo en Ingresos y Egresos."
+            ? `${active.client_name} · Emita sus facturas o suba un ticket para que las emitamos por usted. Los CFDI del SAT viven solo en Ingresos y Egresos.`
+            : "Emita sus facturas o suba un ticket para que las emitamos por usted. Los CFDI del SAT viven solo en Ingresos y Egresos."
         }
         breadcrumb={["Kawiil", "Portal", "Facturación"]}
         icon={<FileText />}
@@ -51,7 +51,7 @@ export default function Facturas() {
             </div>
             <h2 className="text-lg font-semibold">Emitir factura</h2>
             <p className="mt-2 text-sm text-muted-foreground">
-              Wizard paso a paso: factura de ingreso, complemento de pago o nota de crédito. Reutiliza clientes, conceptos y montos.
+              Factura de ingreso paso a paso. Reutiliza clientes, conceptos y montos.
             </p>
             <span className="kw-btn kw-btn--primary mt-4 inline-flex">Empezar</span>
           </Link>
@@ -59,7 +59,7 @@ export default function Facturas() {
           <GlassPanel>
             <h2 className="text-lg font-semibold">Emitir factura</h2>
             <p className="mt-2 text-sm text-muted-foreground">
-              Solo un administrador del cliente puede emitir con el wizard. También puedes subir un ticket para que emitamos tu factura.
+              Solo un administrador de la empresa puede emitir facturas. También puede subir un ticket para que las emitamos por usted.
             </p>
           </GlassPanel>
         )}

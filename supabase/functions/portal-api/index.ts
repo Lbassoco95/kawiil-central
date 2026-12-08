@@ -375,6 +375,7 @@ async function emissionContext(ctx: Ctx, clientId: string) {
     const checks = [
       { key: "perfil_fiscal", ok: !!(tp?.rfc && tp.razon_social && tp.regimen_fiscal && tp.cp_fiscal), label: "Datos fiscales", detail: tp?.rfc ?? "Falta perfil" },
       { key: "facturapi", ok: FACTURAPI_EMISSION_ALLOWED, label: "Facturapi", detail: FACTURAPI_EMISSION_ALLOWED ? "Configurado" : "Kawiil conectará la organización Facturapi" },
+      { key: "certificado", ok: !!settings?.emission_enabled, label: "Certificado de sello", detail: settings?.emission_enabled ? "Certificado recibido por Kawiil" : "Kawiil lo recibe por un canal seguro" },
       { key: "emision", ok: !!settings?.emission_enabled, label: "Emisión", detail: settings?.emission_enabled ? "Activa" : "Apagada hasta activación" },
     ];
     dossier = { complete: checks.every((c) => c.ok), checks, origin: "facturapi" };
@@ -802,6 +803,11 @@ const crearNotaCredito: Handler = async (ctx) => {
  * se guarda nada. La respuesta y la bitácora nunca llevan llave ni contraseña.
  */
 const cargarCsd: Handler = async (ctx) => {
+  // Decisión de Dirección (8-dic-2026): ninguna credencial del SAT pasa por Kawiil OS.
+  // El certificado de sello lo recibe Kawiil por un canal seguro de central.
+  if (ctx.isPortal) {
+    throw new ApiError(403, "canal_seguro", "Kawiil recibe su certificado de sello por un canal seguro. No se carga desde esta aplicación.");
+  }
   const clientId = uuid(ctx.body.client_id, "el cliente");
   await assertClientAccess(ctx, clientId, ["administrador"]);
   const via = ctx.isPortal ? "portal" : "central";
@@ -840,6 +846,7 @@ const cargarCsd: Handler = async (ctx) => {
 
 /** Qué falta para poder cargar el CSD (para la pantalla, antes de pedir archivos). */
 const requisitosCsd: Handler = async (ctx) => {
+  if (ctx.isPortal) throw new ApiError(403, "canal_seguro", "Kawiil recibe su certificado de sello por un canal seguro.");
   const clientId = uuid(ctx.body.client_id, "el cliente");
   await assertClientAccess(ctx, clientId, ["administrador"]);
   const { data, error } = await requireUser(ctx).rpc("portal_csd_upload_check", {

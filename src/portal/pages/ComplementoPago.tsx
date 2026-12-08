@@ -69,7 +69,7 @@ export default function ComplementoPago() {
 
   const emit = async () => {
     if (design) {
-      setMsg({ tone: "warn", text: "Vista diseño: el complemento no se envía a Facturapi." });
+      setMsg({ tone: "warn", text: "Vista de ejemplo: el complemento no se envía." });
       return;
     }
     if (!active || !row) return;
@@ -119,7 +119,7 @@ export default function ComplementoPago() {
     <>
       <PageTitle
         title="Complemento de pago"
-        subtitle="Registra un cobro sobre una factura PPD (CFDI tipo P · Facturapi)."
+        subtitle="Registra un cobro sobre una factura PPD (complemento de pago)."
         actions={<Link className="text-sm underline" to={design ? "/diseno/facturacion" : "/facturas"}>Volver a Facturación</Link>}
       />
 

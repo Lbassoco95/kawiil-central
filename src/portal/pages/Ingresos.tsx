@@ -38,7 +38,7 @@ function FixtureIngresos() {
     <>
       <PageHead
         title="Ingresos"
-        subtitle={`${label} · CFDI emitidos vigentes · fixture demo`}
+        subtitle={`${label} · CFDI emitidos vigentes · datos de ejemplo`}
         actions={
           <PeriodSwitch
             value={period}
@@ -101,7 +101,7 @@ function FixtureIngresos() {
               { id: "otro", label: "No, fue otra cosa" },
             ]}
             flag="El concepto dice servicio, pero la clave del CFDI parece de mercancía. Conviene revisar la emisión."
-            onAnswer={(id) => pushDemoToast({ tone: "ok", text: `Respuesta demo guardada (${id}). Tu contador la verá en central.` })}
+            onAnswer={(id) => pushDemoToast({ tone: "ok", text: `Respuesta demo guardada (${id}). Su contador la verá.` })}
           />
           <GlassPanel>
             <p className="kw-caption">Códigos de cuenta</p>
