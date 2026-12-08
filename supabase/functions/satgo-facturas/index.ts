@@ -298,6 +298,7 @@ Deno.serve(async (req) => {
   // Por defecto descargar XML en listado; opt-out con descargaComprobantes:false
   const downloadXml = body.descargaComprobantes !== false;
 
+  let callerOrgId: string | null = null;
   if (!cronOk) {
     const rawAuth = req.headers.get("Authorization") ?? "";
     const token = rawAuth.match(/^Bearer\s+(\S+)/i)?.[1];
@@ -307,6 +308,14 @@ Deno.serve(async (req) => {
     });
     const { data: userData, error: authError } = await userClient.auth.getUser(token);
     if (authError || !userData?.user) return json({ error: "No autorizado" }, 401);
+    // Solo personal de una organización de Kawiil; cualquier otra sesión válida se rechaza.
+    const { data: callerProfile } = await userClient
+      .from("profiles")
+      .select("organization_id")
+      .eq("user_id", userData.user.id)
+      .single();
+    if (!callerProfile?.organization_id) return json({ error: "Perfil no encontrado" }, 403);
+    callerOrgId = callerProfile.organization_id as string;
     body.force = true;
   }
 
@@ -409,6 +418,7 @@ Deno.serve(async (req) => {
         | { rfc: string | null; portal_company_ref?: string | null }
         | null;
     }>) {
+      if (callerOrgId && row.organization_id !== callerOrgId) continue;
       const rfc = row.clients?.rfc?.trim().toUpperCase().replace(/\s/g, "") ?? "";
       if (!rfc || seen.has(row.client_id)) continue;
       if (!row.satgo_key_jwe?.trim() || !row.satgo_password_jwe?.trim()) continue;
