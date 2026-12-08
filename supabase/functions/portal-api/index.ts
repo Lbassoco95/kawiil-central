@@ -957,6 +957,11 @@ const invitar: Handler = async (ctx) => {
   if (!(await routeGuardStatus(ctx)).ok) {
     throw new ApiError(503, "cerco_no_verificado", "El cerco de rutas del portal no está verificado; la vinculación de cuentas está bloqueada.");
   }
+  // E: no se invita a nadie hasta que la ficha de la empresa esté "Lista para invitar".
+  const { data: permitido, error: permErr } = await ctx.admin.rpc("portal_invite_allowed", { _client_id: clientId });
+  if (permErr || permitido !== true) {
+    throw new ApiError(409, "onboarding_incompleto", "La ficha de la empresa aún no está lista para invitar. Complete la revisión primero.");
+  }
   let userId: string | null = null;
   const { data: created, error } = await ctx.admin.auth.admin.createUser({
     email, password: randomPassword(), email_confirm: true,
