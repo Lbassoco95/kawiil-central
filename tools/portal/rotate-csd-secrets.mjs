@@ -33,9 +33,21 @@ const { data: reg, error } = await db.from("portal_csd_registry").select("id, ce
 if (error) { console.error("No se pudo leer el registro de CSD."); process.exit(1); }
 console.log(`${reg.length} CSD registrados por el portal. Modo: ${apply ? "APLICAR" : "simulación"}.`);
 
+/** Registro de lecturas (A5): se escribe ANTES de descifrar; si falla, no se descifra. Nunca lleva material de la credencial. */
+async function registrarLectura(certificateId, outcome, requestId, detail) {
+  const { error: e } = await db.from("sat_certificate_access_log").insert({
+    function_name: "rotate-csd-secrets", client_id: null, credential_kind: "csd_sello",
+    purpose: apply ? "rotacion_de_secretos" : "rotacion_de_secretos_simulacion",
+    trigger_kind: "operator_tool", outcome, request_id: requestId, detail: detail ?? null,
+  });
+  if (e) { console.error(`No se pudo registrar la lectura del CSD ${certificateId}. No se descifró nada más.`); process.exit(1); }
+}
+
 const planned = [];
 for (const r of reg) {
   const item = { registry: r.id, cert: r.certificate_id };
+  const requestId = crypto.randomUUID();
+  await registrarLectura(r.certificate_id, "requested", requestId);
   if (pairs.key[0]) {
     const { data: c } = await db.from("client_sat_certificates").select("cert_ciphertext, key_ciphertext").eq("id", r.certificate_id).single();
     try { await decrypt(c.key_ciphertext, pairs.key[0]); } catch { console.error(`El CSD ${r.id} no abre con OLD_KEY_SECRET. Nada se modificó.`); process.exit(1); }
@@ -49,6 +61,7 @@ for (const r of reg) {
     item.password_ciphertext = await reencrypt(s.password_ciphertext, ...pairs.password);
     item.password_secret_version = r.password_secret_version + 1;
   }
+  await registrarLectura(r.certificate_id, "completed", requestId);
   planned.push(item);
 }
 console.log(`Verificado: ${planned.length} filas abren con los secretos viejos.`);

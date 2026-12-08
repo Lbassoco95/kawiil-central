@@ -112,13 +112,17 @@ describe("B5 · respaldos y exportaciones del repo", () => {
       "grep -rlE \"cert_ciphertext|key_ciphertext|password_ciphertext\" src supabase/functions tools --include=*.ts --include=*.tsx --include=*.mjs --include=*.js || true",
       { cwd: process.cwd(), encoding: "utf8" },
     ).split("\n").filter((f) => f && !f.startsWith("src/test/") && f !== "src/integrations/supabase/types.ts").sort();
-    // Solo escriben/leen cifrado: la Edge de certificados, Moffin (e.firma), portal-api (guarda) y la rotación.
+    // Lista permitida (A5, aprobada por Dirección el 8-dic-2026). Cada función usa la credencial para su fin
+    // y registra cada lectura ANTES de descifrar (ver satCertAccessLog.test.ts):
     expect(hits).toEqual([
-      "supabase/functions/client-sat-certificates/index.ts",
-      "supabase/functions/moffin-fiel/index.ts",
-      "supabase/functions/moffin-query/index.ts",
-      "supabase/functions/portal-api/index.ts",
-      "tools/portal/rotate-csd-secrets.mjs",
+      "supabase/functions/client-sat-certificates/index.ts", // guarda e.firma/CSD cifrados desde central
+      "supabase/functions/moffin-fiel/index.ts", // guarda la e.firma cifrada desde central
+      "supabase/functions/moffin-query/index.ts", // consultas al SAT con e.firma/CIEC; solo personal de la organización
+      "supabase/functions/portal-api/index.ts", // PENDIENTE: la carga del CSD sale del portal (decisión de Dirección)
+      "supabase/functions/satgo-facturas/index.ts", // descarga de facturas del SAT; solo cron o personal de la organización
+      "supabase/functions/satgo-monthly/index.ts", // descarga mensual del SAT; solo cron
+      "supabase/functions/satgo-query/index.ts", // constancia, opinión y buzón; solo cron o personal de la organización
+      "tools/portal/rotate-csd-secrets.mjs", // rotación de secretos por una persona operadora; registra cada lectura
     ]);
     expect(hits.some((f) => f.startsWith("src/"))).toBe(false);
   });

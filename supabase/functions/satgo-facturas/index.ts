@@ -12,6 +12,7 @@
  */
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
 import { decryptFielSecret } from "../_shared/moffinFielCrypto.ts";
+import { logCertReadRequested, logCertReadOutcome, type CertReadEntry } from "../_shared/satCertAccessLog.ts";
 import { base64FileToBytes } from "../_shared/satgoFielJwe.ts";
 import {
   extractSatgoFacComprobantes,
@@ -299,6 +300,7 @@ Deno.serve(async (req) => {
   const downloadXml = body.descargaComprobantes !== false;
 
   let callerOrgId: string | null = null;
+  let callerUserId: string | null = null;
   if (!cronOk) {
     const rawAuth = req.headers.get("Authorization") ?? "";
     const token = rawAuth.match(/^Bearer\s+(\S+)/i)?.[1];
@@ -316,6 +318,7 @@ Deno.serve(async (req) => {
       .single();
     if (!callerProfile?.organization_id) return json({ error: "Perfil no encontrado" }, 403);
     callerOrgId = callerProfile.organization_id as string;
+    callerUserId = userData.user.id;
     body.force = true;
   }
 
@@ -373,38 +376,26 @@ Deno.serve(async (req) => {
     hasPortalRefCol: boolean;
     error?: string;
   }> {
-    const withRef = admin
-      .from("client_sat_certificates")
+    const base = admin
+      .from("satgo_client_fiel")
       .select(
-        "organization_id, client_id, cert_ciphertext, satgo_key_jwe, satgo_password_jwe, clients(rfc, portal_company_ref)",
+        "organization_id, client_id, cert_ciphertext, satgo_key_jwe, satgo_password_jwe, client_rfc, client_portal_company_ref",
       )
-      .eq("cert_type", "fiel")
       .not("satgo_key_jwe", "is", null)
       .not("satgo_password_jwe", "is", null);
-    const { data: fielRows, error: fielErr } = clientIdFilter
-      ? await withRef.eq("client_id", clientIdFilter)
-      : await withRef;
-
-    let rows = fielRows;
-    let hasPortalRefCol = true;
-    if (fielErr) {
-      const base = admin
-        .from("client_sat_certificates")
-        .select(
-          "organization_id, client_id, cert_ciphertext, satgo_key_jwe, satgo_password_jwe, clients(rfc)",
-        )
-        .eq("cert_type", "fiel")
-        .not("satgo_key_jwe", "is", null)
-        .not("satgo_password_jwe", "is", null);
-      const fallback = clientIdFilter
-        ? await base.eq("client_id", clientIdFilter)
-        : await base;
-      if (fallback.error) {
-        return { jobs: [], hasPortalRefCol: false, error: fallback.error.message };
-      }
-      rows = fallback.data;
-      hasPortalRefCol = false;
-    }
+    const { data: fielRows0, error: fielErr } = clientIdFilter
+      ? await base.eq("client_id", clientIdFilter)
+      : await base;
+    if (fielErr) return { jobs: [], hasPortalRefCol: false, error: fielErr.message };
+    const hasPortalRefCol = true;
+    const rows = ((fielRows0 ?? []) as Array<Record<string, string | null>>).map((r) => ({
+      organization_id: r.organization_id as string,
+      client_id: r.client_id as string,
+      cert_ciphertext: r.cert_ciphertext as string,
+      satgo_key_jwe: r.satgo_key_jwe as string,
+      satgo_password_jwe: r.satgo_password_jwe as string,
+      clients: { rfc: r.client_rfc, portal_company_ref: r.client_portal_company_ref },
+    }));
 
     const out: JobRow[] = [];
     const seen = new Set<string>();
@@ -455,11 +446,28 @@ Deno.serve(async (req) => {
   for (const job of jobs) {
     if (processed >= MAX_CLIENTS) break;
 
+    const logEntry: CertReadEntry = {
+      functionName: "satgo-facturas",
+      clientId: job.client_id,
+      organizationId: job.organization_id,
+      credentialKind: "fiel",
+      purpose: "descarga_facturas_sat",
+      trigger: cronOk ? "cron" : "staff",
+      actorUserId: callerUserId,
+    };
+    const ticket = await logCertReadRequested(admin, logEntry);
+    if (!ticket.ok) {
+      results.push({ clientId: job.client_id, status: "error", message: "access_log_unavailable" });
+      processed += 1;
+      continue;
+    }
     let certBytes: Uint8Array;
     try {
       const certB64 = await decryptFielSecret(job.cert_ciphertext, fielSecret);
       certBytes = base64FileToBytes(certB64);
+      await logCertReadOutcome(admin, logEntry, ticket, "completed");
     } catch (e) {
+      await logCertReadOutcome(admin, logEntry, ticket, "failed", "decrypt_failed");
       results.push({
         clientId: job.client_id,
         status: "error",
