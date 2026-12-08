@@ -25,7 +25,11 @@ Hecho en la rama `claude/os-demo-limpio` (desde `origin/cursor/os-demo-integrado
 |---|---|---|
 | B1 sin jerga en texto visible | CONFIRMADO (por código) | Prueba automática en verde; **sin captura antes/después** (no se levantó el navegador). |
 | B1 prueba que falla ante jerga | CONFIRMADO | Falló 8 de 65 antes de corregir, 0 después. |
-| Bloque A (A1–A6) | NO VERIFICABLE | Sin acceso a dos empresas de prueba ni a la base de ensayo en esta corrida. |
+| A5 · solo funciones con fin legítimo leen credenciales del SAT | CONFIRMADO (por código) | Lista permitida de `b5Plaintext` con justificación por función; `csdCrypto` pasa sin editarla (las descargas leen la vista `satgo_client_fiel`, solo e.firma). Falta desplegar y probar en base. |
+| A5 · cada lectura deja registro antes de descifrar | CONFIRMADO (por código) | `sat_certificate_access_log` (solo agregar, sin credencial) + `satCertAccessLog.test.ts`; no se descifra si el registro falla. No ejecutado contra una base. |
+| A5 · ninguna sesión de Kawiil OS alcanza una credencial | CONFIRMADO parcial | `portal-api` rechaza `csd.cargar`/`csd.requisitos` a sesiones del portal. La ruta del personal de central sigue usando `portal-api`: pendiente moverla a `client-sat-certificates`. |
+| DEFECTO · `satgo-facturas` aceptaba cualquier JWT válido | DEFECTO corregido en rama (no publicado) | Exige perfil de organización y limita a clientes de su organización. **Uso indebido en el pasado: NO VERIFICABLE** (sin acceso a los registros de central desde esta sesión). |
+| Resto de A (A1–A4, A6) | NO VERIFICABLE | Pendiente de pruebas con sesiones reales en el proyecto de ensayo. |
 | Resto de B, C, D, E, F | NO VERIFICABLE / sin hacer | No iniciado. |
 
 ## Defectos preexistentes hallados (importantes)
