@@ -12,6 +12,9 @@ import {
   encryptFielMaterialToSatgoJwe,
   fetchSatgoFielEncryptionKey,
 } from "../_shared/satgoFielJwe.ts";
+import {
+  checkCsdForUpload, hashUploadToken, linkExpiry, newUploadToken,
+} from "../_shared/satCertUploadLink.ts";
 
 const corsHeaders: Record<string, string> = {
   "Access-Control-Allow-Origin": "*",
@@ -19,7 +22,7 @@ const corsHeaders: Record<string, string> = {
     "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
 
-type Action = "list" | "status" | "save" | "delete";
+type Action = "list" | "status" | "save" | "delete" | "issue_link";
 
 type CertType = "fiel" | "csd_sello";
 
@@ -35,6 +38,14 @@ interface RequestBody {
   certificateId?: string;
   /** Si true, ignora la validacion de RFC contra clients.rfc (por sucursales con homoclave distinta). */
   forceRfcMismatch?: boolean;
+  /** E2: enlace de un solo uso para subir un sello (csd_sello). */
+  uploadToken?: string;
+  /** E2 (issue_link): quién autoriza, para qué, y qué versión del texto aceptó. */
+  signerName?: string;
+  signerRfc?: string;
+  purpose?: string;
+  textVersion?: string;
+  hours?: number;
 }
 
 interface CertRow {
@@ -187,7 +198,7 @@ Deno.serve(async (req) => {
 
   const action = body.action;
   const clientId = body.clientId?.trim();
-  const allowedActions: Action[] = ["list", "status", "save", "delete"];
+  const allowedActions: Action[] = ["list", "status", "save", "delete", "issue_link"];
   if (!action || !allowedActions.includes(action)) {
     return jsonResponse(
       { error: "action requerida (list|status|save|delete)" },
@@ -287,6 +298,34 @@ Deno.serve(async (req) => {
     return jsonResponse({ ok: true });
   }
 
+  // ---- issue_link (E2) ----
+  // La autorización firmada se registra ANTES de emitir el enlace; el enlace caduca y se usa una vez.
+  if (action === "issue_link") {
+    const signerName = body.signerName?.trim() ?? "";
+    const purpose = body.purpose?.trim() ?? "";
+    const textVersion = body.textVersion?.trim() ?? "";
+    if (!signerName || !purpose || !textVersion) {
+      return jsonResponse({ error: "autorizacion_incompleta", message: "Indique quién autoriza, para qué y la versión del texto aceptado." }, 400);
+    }
+    const { data: auth, error: authErr } = await admin
+      .from("sat_certificate_authorizations")
+      .insert({
+        client_id: clientId!, organization_id: client!.organization_id, signer_name: signerName,
+        signer_rfc: body.signerRfc?.trim() || null, credential_kind: "csd_sello", purpose,
+        text_version: textVersion, recorded_by: user.id,
+      })
+      .select("id").single();
+    if (authErr || !auth) return jsonResponse({ error: "autorizacion_no_registrada" }, 500);
+    const token = newUploadToken();
+    const expires = linkExpiry(new Date(), Number(body.hours) || 24);
+    const { error: linkErr } = await admin.from("sat_certificate_upload_links").insert({
+      client_id: clientId!, organization_id: client!.organization_id, authorization_id: auth.id,
+      token_hash: await hashUploadToken(token), expires_at: expires.toISOString(), issued_by: user.id,
+    });
+    if (linkErr) return jsonResponse({ error: "enlace_no_emitido" }, 500);
+    return jsonResponse({ ok: true, uploadToken: token, expiresAt: expires.toISOString(), authorizationId: auth.id });
+  }
+
   // ---- save ----
   if (fielSecret.length < 32) {
     return jsonResponse(
@@ -343,6 +382,19 @@ Deno.serve(async (req) => {
       },
       400,
     );
+  }
+
+  // E2: el sello solo se sube con un enlace vigente de un solo uso, y debe estar vigente y ser del RFC de la empresa.
+  if (certType === "csd_sello") {
+    const check = checkCsdForUpload(parsed, client?.rfc ?? null, rfcBasesMatch, new Date());
+    if (!check.ok) return jsonResponse({ error: check.code, message: check.message }, 409);
+    const tokenIn = body.uploadToken?.trim() ?? "";
+    const authId = tokenIn
+      ? (await admin.rpc("sat_cert_consume_link", { _token_hash: await hashUploadToken(tokenIn), _client_id: clientId! })).data
+      : null;
+    if (!authId) {
+      return jsonResponse({ error: "enlace_invalido", message: "El enlace de carga no es válido, ya se usó o caducó." }, 403);
+    }
   }
 
   if (!body.forceRfcMismatch && client?.rfc && parsed.subjectRfc) {
